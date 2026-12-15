@@ -48,9 +48,24 @@ nav button[aria-selected=true]{background:var(--ink);color:var(--bg);border-colo
       <button id="t-send" role="tab" aria-selected="true">Send</button>
       <button id="t-receive" role="tab" aria-selected="false">Receive</button>
       <button id="t-test" role="tab" aria-selected="false">Test</button>
+      <button id="t-phone" hidden>Open on phone</button>
     </nav>
   </div>
 </header>
+
+<style>
+#phone-dlg{background:#fff;color:#111;border:0;border-radius:14px;padding:20px;text-align:center;max-width:min(92vw,420px)}
+#phone-dlg::backdrop{background:rgba(6,12,34,.75)}
+#phone-qr{display:block;margin:0 auto 10px;image-rendering:pixelated;max-width:100%}
+#phone-url{font-size:14px;overflow-wrap:anywhere;margin:0 0 12px}
+#phone-dlg button{background:#0b1433;color:#fff;border-color:#0b1433}
+</style>
+<dialog id="phone-dlg" aria-label="Open this page on a phone">
+  <canvas id="phone-qr" width="10" height="10"></canvas>
+  <p id="phone-url" class="mono"></p>
+  <p class="note" style="color:#444">Scan with your phone's camera to open this page there. Close this before you start an animation: a second code on screen can confuse the receiver.</p>
+  <button id="phone-close">Close</button>
+</dialog>
 
 <style>
 main.wrap{padding-top:20px;padding-bottom:48px}

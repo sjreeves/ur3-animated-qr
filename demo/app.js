@@ -142,6 +142,7 @@
   }
   async function startSend() {
     if (!S.enc) return;
+    if ($('phone-dlg').open) $('phone-dlg').close();
     S.running = true;
     $('s-go').textContent = 'Pause';
     S.nextAt = performance.now();
@@ -522,6 +523,24 @@
     $('k-go').disabled = false;
     $('k-status').textContent = rows.map(r => r.note).join('. ') + '. Reader: ' + reader.name + '. Bars: frames shown per fragment.';
   });
+
+  // ------------------------------------------------------------------ open on a phone
+  // Shown only when the page comes from a web address a phone can open, and only on request:
+  // a second QR code on screen can capture a receiver's camera while the animation plays.
+  const pageUrl = location.href.split('#')[0];
+  if (/^https?:$/.test(location.protocol) && self === top) $('t-phone').hidden = false;
+  $('t-phone').addEventListener('click', () => {
+    pauseSend();
+    const qr = qrcode(0, 'M');
+    qr.addData(pageUrl);
+    qr.make();
+    const c = $('phone-qr'), dpr = self.devicePixelRatio || 1;
+    drawQR(c, qr, Math.floor(Math.min(320, innerWidth * 0.7) * dpr));
+    c.style.width = c.width / dpr + 'px';
+    $('phone-url').textContent = pageUrl;
+    $('phone-dlg').showModal();
+  });
+  $('phone-close').addEventListener('click', () => $('phone-dlg').close());
 
   // ------------------------------------------------------------------ start
   srcFields();
