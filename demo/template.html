@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UR3 animated QR demo</title>
+<meta name="claude:search" content="A two-screen demo for animated QR codes. One screen shows a UR3, UR2 fountain, or looping animation at a chosen QR size, error-correction level, and frame rate; another screen scans it with the camera and reports how many frames it needed and how long it took. A test tab checks the codec against reference vectors and simulates lossy reading. It looks like a dark instrument panel with a large QR code or camera view.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@800&family=Red+Hat+Text:wght@400;600&family=Red+Hat+Mono&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--panel:#121c44;--line:#26326b;--ink:#eef1fb;--dim:#a9b2d6;--acc:#4fc1c6;--blue:#3b4fd8;--warn:#e8452c;--c-loop:#d0794f;--c-ur2:#6672f0;--c-ur3:#2fa9a3}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:800;line-height:1.05;margin:0}
+code,.mono{font-family:"Red Hat Mono",ui-monospace,monospace;font-size:14px}
+button,select,input,textarea{font:inherit;font-size:16px;color:var(--ink);background:#0e173a;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 12px}
+button{background:var(--panel);cursor:pointer;font-weight:600}
+button.go{background:var(--acc);color:#06222a;border-color:var(--acc)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+a{color:var(--acc)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
+.dim{color:var(--dim)}
+.note{font-size:14px;color:var(--dim)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:18px 0 10px;border-bottom:1px solid var(--line)}
+header .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(28px,4vw,40px)}
+header p{margin:6px 0 0;color:var(--dim);max-width:62ch}
+nav{display:flex;gap:6px}
+nav button{border-radius:999px;padding:8px 18px}
+nav button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>UR3 animated QR demo</h1>
+      <p>Show an animation on one screen and scan it with another. Compare UR3 repair frames with the UR2 fountain and a plain loop.</p>
+    </div>
+    <nav role="tablist">
+      <button id="t-send" role="tab" aria-selected="true">Send</button>
+      <button id="t-receive" role="tab" aria-selected="false">Receive</button>
+      <button id="t-test" role="tab" aria-selected="false">Test</button>
+    </nav>
+  </div>
+</header>
+
+<style>
+main.wrap{padding-top:20px;padding-bottom:48px}
+.split{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.split{grid-template-columns:minmax(0,1fr)}}
+.stage{background:#060c22;border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.stage:fullscreen{background:#fff;justify-content:center;border:0;border-radius:0}
+.stage:fullscreen .bar{color:#333}
+#s-qr{display:block;image-rendering:pixelated;max-width:100%;border-radius:4px}
+.bar{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:14px;color:var(--dim)}
+.bar b{color:var(--ink);font-weight:600}
+.stage:fullscreen .bar b{color:#000}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.panel h2{font-size:20px;margin-bottom:10px}
+.form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--dim)}
+.form .full{grid-column:1/-1}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:0}
+.facts div{background:#0e173a;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.facts dt{font-size:13px;color:var(--dim)}
+.facts dd{margin:0;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.err{color:#ffb4a6}
+</style>
+<main class="wrap">
+
+<section id="v-send">
+  <div class="split">
+    <div id="s-stage" class="stage">
+      <canvas id="s-qr" width="10" height="10" aria-label="Animated QR code"></canvas>
+      <div class="bar" id="s-bar"><span>Press <b>Start</b> to animate</span></div>
+      <div class="row">
+        <button id="s-go" class="go">Start</button>
+        <button id="s-restart">Restart</button>
+        <button id="s-full">Full screen</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Sender</h2>
+      <div class="form">
+        <label>Format<select id="s-fmt"><option value="ur3">UR3 repair</option><option value="ur2">UR2 fountain</option><option value="loop">Loop</option></select></label>
+        <label>Frame period, ms<input id="s-period" type="number" min="17" max="5000" step="1" value="200"></label>
+        <label>Max fragment, bytes<input id="s-frag" type="number" min="1" max="2000" value="120"></label>
+        <label>Error correction<select id="s-ecl"><option>L</option><option>M</option><option>Q</option><option>H</option></select></label>
+        <label>QR size, % of space<input id="s-scale" type="number" min="20" max="100" value="100"></label>
+        <label>UR type<input id="s-type" value="bytes" autocomplete="off"></label>
+        <label>Message<select id="s-src"><option value="test">Test message</option><option value="text">My text</option><option value="file">A file</option></select></label>
+        <label id="l-size">Test message size, bytes<input id="s-size" type="number" min="1" max="200000" value="5000"></label>
+        <label id="l-seed">Test message seed<input id="s-seed" value="UR3 demo" autocomplete="off"></label>
+        <label id="l-text" class="full" hidden>Text to send<textarea id="s-text" rows="3">Any N frames you catch rebuild an N-frame message.</textarea></label>
+        <label id="l-file" class="full" hidden>File to send<input id="s-file" type="file"></label>
+        <div class="full row"><button id="s-apply">Apply</button><span class="note">Sizes: a PSBT today is a few KB; a ten-input PSBT with post-quantum signatures can be 16 to 73 KB.</span></div>
+      </div>
+      <p id="s-err" class="err" role="alert"></p>
+      <dl class="facts" id="s-facts"></dl>
+    </div>
+  </div>
+</section>
+
+<style>
+#r-view{position:relative;width:100%;background:#000;border-radius:10px;overflow:hidden;aspect-ratio:4/3}
+#r-video{width:100%;height:100%;object-fit:contain;display:block}
+#r-prog{position:absolute;left:0;bottom:0;height:8px;width:0;background:var(--acc)}
+#r-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--dim)}
+#r-map{width:100%;height:56px;display:block;background:#0e173a;border-radius:8px}
+.result{border-left:4px solid var(--acc);padding:10px 14px;background:#0e173a;border-radius:8px;margin:12px 0}
+.result.bad{border-color:var(--warn)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--dim);font-weight:600}
+td.dim{white-space:normal}
+</style>
+<section id="v-receive" hidden>
+  <div class="split">
+    <div class="stage">
+      <div id="r-view"><video id="r-video" playsinline muted></video><div id="r-msg">Camera off</div><div id="r-prog"></div></div>
+      <canvas id="r-map" aria-label="Fragments known"></canvas>
+      <div class="bar" id="r-bar"><span>Fragments known, left to right</span></div>
+      <div class="row">
+        <button id="r-go" class="go">Start camera</button>
+        <button id="r-reset">Scan again</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Receiver</h2>
+      <div class="form">
+        <label class="full">Camera<select id="r-cam"><option value="">Rear camera</option></select></label>
+        <label>Resolution<select id="r-res"><option value="640x480">640 × 480</option><option value="1280x720" selected>1280 × 720</option><option value="1920x1080">1920 × 1080</option></select></label>
+        <label>Camera frame rate<select id="r-fps"><option>15</option><option selected>30</option><option>60</option></select></label>
+        <label>QR reader<select id="r-reader"><option value="auto">Automatic</option><option value="native">Browser's built-in</option><option value="jsqr">jsQR</option></select></label>
+        <label>jsQR scan width, px<select id="r-scanw"><option>480</option><option selected>640</option><option>800</option><option value="0">Full</option></select></label>
+      </div>
+      <p id="r-err" class="err" role="alert"></p>
+      <dl class="facts" id="r-facts"></dl>
+      <div id="r-result"></div>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:24px">
+    <div class="row" style="justify-content:space-between"><h2>Scans</h2><div class="row"><button id="r-copy">Copy as CSV</button><button id="r-clear">Clear</button></div></div>
+    <p class="note">Time runs from the first part read. Frames shown counts the sender's frames from the first part read to the last, from their part numbers, so 1.00 means nothing was missed.</p>
+    <div class="scroll"><table id="r-runs"></table></div>
+  </div>
+</section>
+
+<style>
+.bars{display:grid;gap:8px;margin:10px 0}
+.brow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px}
+.btrack{background:#0e173a;border-radius:6px;height:26px;position:relative;overflow:hidden}
+.bfill{height:100%;border-radius:6px}
+.bval{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+#k-canvas{display:block;max-width:100%;image-rendering:pixelated;background:#fff;border-radius:6px}
+.tests{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+#x-out{max-height:220px;overflow:auto;white-space:pre-wrap;margin:10px 0 0}
+</style>
+<section id="v-test" hidden>
+  <div class="tests">
+    <div class="panel">
+      <h2>Reference vectors</h2>
+      <p class="note">Checks this page's codec against the Python reference implementation: Base32, the GF(2^16) arithmetic, UR3 parts and decoding, and Blockchain Commons' own UR2 parts.</p>
+      <button id="x-go" class="go">Run checks</button>
+      <pre id="x-out" class="mono"></pre>
+    </div>
+    <div class="panel">
+      <h2>Simulated reading</h2>
+      <p class="note">No camera or images: each frame is read with the chance below, through the real encoder and decoder.</p>
+      <div class="form">
+        <label>Parts (seqLen)<input id="m-n" type="number" min="2" max="5000" value="100"></label>
+        <label>Read rate, %<input id="m-rate" type="number" min="5" max="100" value="90"></label>
+        <label>Trials<input id="m-trials" type="number" min="1" max="1000" value="40"></label>
+        <label>Reader arrives after frame<input id="m-late" type="number" min="0" max="100000" value="0"></label>
+      </div>
+      <div class="row" style="margin-top:10px"><button id="m-go" class="go">Simulate</button><span id="m-status" class="note"></span></div>
+      <div class="bars" id="m-bars"></div>
+      <p id="m-ref" class="note"></p>
+    </div>
+    <div class="panel">
+      <h2>Loopback through QR images</h2>
+      <p class="note">Renders every frame as a QR image, reads it back with the QR reader, and drops frames at random. Tests the whole path without a camera.</p>
+      <div class="form">
+        <label>Message, bytes<input id="k-size" type="number" min="1" max="100000" value="3000"></label>
+        <label>Max fragment, bytes<input id="k-frag" type="number" min="1" max="2000" value="100"></label>
+        <label>Dropped frames, %<input id="k-drop" type="number" min="0" max="95" value="20"></label>
+        <label>QR reader<select id="k-reader"><option value="auto">Automatic</option><option value="native">Browser's built-in</option><option value="jsqr">jsQR</option></select></label>
+      </div>
+      <div class="row" style="margin-top:10px"><button id="k-go" class="go">Run loopback</button><span id="k-status" class="note"></span></div>
+      <canvas id="k-canvas" width="10" height="10" style="margin-top:10px"></canvas>
+      <div class="bars" id="k-bars"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);padding:16px 0 28px;font-size:14px;color:var(--dim)}
+footer p{margin:4px 0}
+</style>
+<footer class="wrap">
+  <p>Draft proposal demo, not adopted by Blockchain Commons. UR3 parts: Base32 text with a CRC-32; any seqLen distinct parts rebuild the message. Single-part URs and UR2 parts use Bytewords.</p>
+  <p>Includes qrcode-generator 1.4.4 (Kazuhiko Arase, MIT license) and jsQR 1.4.0 (Cosmo Wolfe and Jefff Nelson, Apache License 2.0, www.apache.org/licenses/LICENSE-2.0). "QR Code" is a registered trademark of DENSO WAVE INCORPORATED.</p>
+</footer>
+
+<script>/*@QRGEN*/</script>
+<script>/*@JSQR*/</script>
+<script>/*@CODEC*/</script>
+<script>/*@VECTORS*/</script>
+<script>/*@APP*/</script>
+</body>
+</html>
