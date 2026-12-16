@@ -473,7 +473,7 @@ def part(self, part_num):
 An animated QR code is one-way: the receiver cannot tell the sender what it reads, so the encoder cannot ask. An encoder MUST NOT send a UR3 stream unless it knows the receiver supports version 3. Two cases give it that knowledge:
 
 * **Configuration.** The user enables UR3 for a paired device or wallet, as a setting. This is the only way to choose UR3 for a first transfer, such as an unsigned PSBT going to a signing device.
-* **A round trip.** Many QR exchanges come in pairs: a wallet shows an unsigned PSBT and the signing device shows the signed one back. When the first leg arrived as a UR3 stream, the second leg MAY be sent as one, because the sender of the first leg is the receiver of the second. This holds only because an implementation that sends UR3 MUST also read it.
+* **A round trip.** Many QR exchanges come in pairs: a wallet shows an unsigned PSBT and the signing device shows the signed one back. When the first leg arrived as a UR3 stream, the second leg MAY be sent as one, because the sender of the first leg is the receiver of the second. So an encoder that sends a UR3 stream where it expects a reply MUST be able to read a UR3 reply. This lets a signing device answer in UR3 with no setting of its own.
 
 Otherwise the encoder MUST send a version 2 stream. [Section 6](#6-compatibility-with-version-2-decoders) shows why.
 
