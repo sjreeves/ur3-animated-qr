@@ -1,0 +1,27 @@
+{
+ "qr": "10-L",
+ "message": "20 KB",
+ "fragments": {
+  "v2": 122,
+  "ur3": 97
+ },
+ "fragment_bytes": {
+  "v2": 164,
+  "ur3": 208
+ },
+ "trials": 300,
+ "rows": [
+  {
+   "read_rate": 0.9,
+   "loop": 312.6,
+   "lt": 153.1,
+   "repair": 107.8
+  },
+  {
+   "read_rate": 0.7,
+   "loop": 564.0,
+   "lt": 233.0,
+   "repair": 138.4
+  }
+ ]
+}

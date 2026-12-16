@@ -26,7 +26,7 @@ For a private test on your own network: run `python3 -m http.server 8000` in thi
 
 ## How it was checked
 
-`test/make_py_streams.py` and `test/gen_y4m.py` need the Python reference implementation (`ur_repair.py`, `ur3.py`), which will be added to this repository with the specification. The other checks run from this folder as it is.
+`test/make_py_streams.py` and `test/gen_y4m.py` use the Python reference implementation in `../proposal/`.
 
 * `node test/test_codec.js`: 1,260 checks of `ur3codec.js` against the Python reference (`ur_repair.py`, `ur3.py`), including Blockchain Commons' own UR2 test parts, exact UR2 and UR3 part strings, and Python-made lossy streams that the JavaScript decoder must finish on the same part as Python. It also writes `test/js_streams.json`, which the Python decoder reads back.
 * `python3 test/browser_test.py`: the page in headless Chromium, with no script errors. The simulation reproduces the Python reception results (loop 2.46, UR2 1.27, UR3 1.11 frames per fragment at 90% reads, 100 parts), and the loopback decodes all three formats through real QR images.

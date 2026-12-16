@@ -1,7 +1,7 @@
 """Writes a fake-camera video (.y4m) of an animated UR stream, for Chromium's
 --use-file-for-fake-video-capture. Usage: python3 gen_y4m.py <ur3|ur2> <out.y4m> [blank_share]"""
 import os, random, sys
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))  # the package folder, for ur_repair.py and ur3.py
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "proposal"))  # for ur_repair.py and ur3.py
 import segno
 import ur_repair as base, ur3
 

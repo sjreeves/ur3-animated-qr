@@ -1,0 +1,146 @@
+[
+ {
+  "payload": 3000,
+  "frag": 30,
+  "N": 100,
+  "loss": 0.1,
+  "e": 10,
+  "encode_seconds": 0.00033501500001875684,
+  "decode_seconds": 0.007221556999979839
+ },
+ {
+  "payload": 3000,
+  "frag": 30,
+  "N": 100,
+  "loss": 0.3,
+  "e": 30,
+  "encode_seconds": 0.00033501500001875684,
+  "decode_seconds": 0.009306278999929418
+ },
+ {
+  "payload": 3000,
+  "frag": 68,
+  "N": 45,
+  "loss": 0.1,
+  "e": 5,
+  "encode_seconds": 0.00028368400000999827,
+  "decode_seconds": 0.0014164469999968787
+ },
+ {
+  "payload": 3000,
+  "frag": 68,
+  "N": 45,
+  "loss": 0.3,
+  "e": 14,
+  "encode_seconds": 0.00028368400000999827,
+  "decode_seconds": 0.00375784699997439
+ },
+ {
+  "payload": 20000,
+  "frag": 30,
+  "N": 667,
+  "loss": 0.1,
+  "e": 67,
+  "encode_seconds": 0.0020660129999896526,
+  "decode_seconds": 0.13742315499996494
+ },
+ {
+  "payload": 20000,
+  "frag": 30,
+  "N": 667,
+  "loss": 0.3,
+  "e": 200,
+  "encode_seconds": 0.0020660129999896526,
+  "decode_seconds": 0.40950446500005455
+ },
+ {
+  "payload": 20000,
+  "frag": 68,
+  "N": 295,
+  "loss": 0.1,
+  "e": 30,
+  "encode_seconds": 0.001846438999905331,
+  "decode_seconds": 0.054351508000081594
+ },
+ {
+  "payload": 20000,
+  "frag": 68,
+  "N": 295,
+  "loss": 0.3,
+  "e": 89,
+  "encode_seconds": 0.001846438999905331,
+  "decode_seconds": 0.15432076499996583
+ },
+ {
+  "payload": 20000,
+  "frag": 138,
+  "N": 145,
+  "loss": 0.1,
+  "e": 15,
+  "encode_seconds": 0.001890204000005724,
+  "decode_seconds": 0.03241522799999075
+ },
+ {
+  "payload": 20000,
+  "frag": 138,
+  "N": 145,
+  "loss": 0.3,
+  "e": 44,
+  "encode_seconds": 0.001890204000005724,
+  "decode_seconds": 0.07053236299998389
+ },
+ {
+  "payload": 70000,
+  "frag": 68,
+  "N": 1030,
+  "loss": 0.1,
+  "e": 103,
+  "encode_seconds": 0.006544727000004968,
+  "decode_seconds": 0.66272814499996
+ },
+ {
+  "payload": 70000,
+  "frag": 68,
+  "N": 1030,
+  "loss": 0.3,
+  "e": 309,
+  "encode_seconds": 0.006544727000004968,
+  "decode_seconds": 1.8790133539999943
+ },
+ {
+  "payload": 70000,
+  "frag": 138,
+  "N": 508,
+  "loss": 0.1,
+  "e": 51,
+  "encode_seconds": 0.006012572999907206,
+  "decode_seconds": 0.46695118399998137
+ },
+ {
+  "payload": 70000,
+  "frag": 138,
+  "N": 508,
+  "loss": 0.3,
+  "e": 152,
+  "encode_seconds": 0.006012572999907206,
+  "decode_seconds": 0.8626603100000239
+ },
+ {
+  "payload": 70000,
+  "frag": 465,
+  "N": 151,
+  "loss": 0.1,
+  "e": 15,
+  "encode_seconds": 0.006375945999934629,
+  "decode_seconds": 0.08913258500001575
+ },
+ {
+  "payload": 70000,
+  "frag": 465,
+  "N": 151,
+  "loss": 0.3,
+  "e": 45,
+  "encode_seconds": 0.006375945999934629,
+  "decode_seconds": 0.2717265869999892
+ }
+]

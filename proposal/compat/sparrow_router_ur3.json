@@ -1,0 +1,45 @@
+{
+ "ur3": [
+  {
+   "fragment_bytes": 30,
+   "payload_chars": 80,
+   "parts": 4000,
+   "routed_to_2020_decoder": 0,
+   "share": 0.0,
+   "formula": 0.0003800507258551565
+  },
+  {
+   "fragment_bytes": 68,
+   "payload_chars": 141,
+   "parts": 4000,
+   "routed_to_2020_decoder": 0,
+   "share": 0.0,
+   "formula": 9.374988866568236e-07
+  },
+  {
+   "fragment_bytes": 150,
+   "payload_chars": 271,
+   "parts": 4000,
+   "routed_to_2020_decoder": 0,
+   "share": 0.0,
+   "formula": 2.5954538193333265e-12
+  },
+  {
+   "fragment_bytes": 299,
+   "payload_chars": 512,
+   "parts": 4000,
+   "routed_to_2020_decoder": 0,
+   "share": 0.0,
+   "formula": 1.2911777230542295e-22
+  },
+  {
+   "fragment_bytes": 589,
+   "payload_chars": 976,
+   "parts": 4000,
+   "routed_to_2020_decoder": 0,
+   "share": 0.0,
+   "formula": 1.8796072397988347e-42
+  }
+ ],
+ "version2_routed_of_4000": 0
+}

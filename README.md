@@ -1,16 +1,44 @@
 # UR3: repair frames for animated QR codes
 
-Status: draft proposal, not adopted by Blockchain Commons. The specification, implementation guide, reference code, and measurements will be added here shortly.
+Status: draft proposal, not adopted by Blockchain Commons.
 
 Post-quantum signatures will turn signed PSBTs into hundreds or thousands of QR frames, and today's animated QR formats make every missed frame expensive. UR3 sends Reed–Solomon repair frames after the data frames: any N distinct frames rebuild an N-frame message, so missed frames cost nothing extra and wallets can stop animating for the slowest camera.
+
+![Time to receive against display speed: UR3 stays flat while loops and UR2 slow down](proposal/charts/ur3-display-speed-chart.png)
+
+|                                                    | Loop  | UR2   | UR3   |
+|----------------------------------------------------|------:|------:|------:|
+| Message per frame, QR version 10-L                 | 164 B | 164 B | 208 B |
+| Frames to send 20 KB, 90% of frames read           | 313   | 153   | 108   |
+| Frames to send 20 KB, 70% of frames read           | 564   | 233   | 138   |
+| Display 3× faster than the reader, per fragment    | 4.3   | 2.0   | 1.11  |
+
+All figures are simulated; see the guide's Section 2.
 
 ## Try it
 
 **https://sjreeves.github.io/ur3-animated-qr/**
 
-Open it on two screens. On one, choose Send and press Start. On the other, choose Receive, start the camera, and point it at the first screen. Compare UR3 with the UR2 fountain and a plain loop at the same settings. The receiver reports time, frames shown, and frames shown per fragment (1.00 means nothing was missed), and keeps a table of scans you can copy as CSV.
+Open it on a desktop, use "Open on phone" to load it on a phone, and send from one to the other. Compare UR3 with the UR2 fountain and a plain loop at the same settings; the receiver reports time, frames shown, and frames shown per fragment (1.00 means nothing was missed). The page is one self-contained file, `demo/ur3-demo.html`; see `demo/README.md`.
 
-The page works in current Chrome, Edge, Firefox, and Safari on phones and desktops. It is one self-contained file, `demo/ur3-demo.html`, that also runs offline; see `demo/README.md` for how it was built and checked.
+## Read more
+
+- What changes in the UR specification: [`proposal/bcr-2020-005-ur-v3.0.0.md`](proposal/bcr-2020-005-ur-v3.0.0.md) and [the diff from 2.1.0](proposal/bcr-2020-005-ur-2.1.0-to-3.0.0.diff)
+- How to implement it: [the implementation guide](proposal/bcr-2026-xxx-ur3-multipart.md), Sections 3 to 5, with test vectors in Section 7
+- What it costs against UR2 and a loop: the guide's Section 2, and [`proposal/timing/`](proposal/timing/timing-report-2026-12-14.md)
+- Why these choices: the Q&A sections of the guide and the specification
+- What breaks if a UR3 stream is sent to an older reader: the guide's Section 6, and [`proposal/compat/`](proposal/compat/)
+- What wallets show and read today: [the wallet survey](proposal/wallet-animated-qr-survey-2026-12-14.md)
+
+## Check it
+
+```
+cd proposal
+python3 test_ur3.py
+python3 test_vectors_ur3.py bcr-2026-xxx-ur3-multipart.md
+```
+
+The reference code uses only the Python standard library. `capacity.py` needs `pip install segno`; the chart scripts need matplotlib.
 
 ## License
 

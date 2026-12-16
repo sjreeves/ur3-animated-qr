@@ -1,0 +1,87 @@
+{
+ "gf": {
+  "exp_15": 32768,
+  "exp_16": 4107,
+  "mul_1234_5678": 25380,
+  "inv_0002": 34821,
+  "inv_1234": 11497,
+  "cauchy_9_0": 9946,
+  "cauchy_9_1": 60934,
+  "cauchy_9_8": 1
+ },
+ "points": {
+  "seqLen": 9,
+  "repair_points_r1_r3": [
+   9,
+   10,
+   11
+  ],
+  "repair_point_r65527": 65535,
+  "repair_point_r65528": 9
+ },
+ "small": {
+  "message_cbor_sha256": "41900153923e37f20b723447ecab4b5a33602699e97672b55e0921efe10a8be5",
+  "seqLen": 9,
+  "fragmentLen": 29,
+  "messageLen": 259,
+  "checksum": 3986730611,
+  "symbols_fragment_9": [
+   "717c",
+   "2295",
+   "1e65",
+   "305b",
+   "56a3",
+   "706e",
+   "3e86",
+   "eb01",
+   "c803",
+   "bbf9",
+   "15d8",
+   "0edc",
+   "d64d",
+   "4d00",
+   "0000"
+  ],
+  "repair_r1_data_hex": "5253f94f89a617ea869156366b7bd5b536933c487d033fb50c1dff355b76",
+  "repair_r1_cbor_hex": "8601091901031aeda0ae73581e5253f94f89a617ea869156366b7bd5b536933c487d033fb50c1dff355b7601",
+  "stream_first_14": [
+   "ur:bytes/1-9/lpadascfadaxcywenbpljkhdcahkadaemejtswhhylkepmykhhtsytsnoyoyaxaedsuttydmmhhpktpmsrjtdkgslpgh",
+   "ur:bytes/2-9/lpaoascfadaxcywenbpljkhdcagwdpfnsboxgwlbaawzuefywkdplrsrjynbvygabwjldapfcsgmghhkhstlrdcxaefz",
+   "ur:bytes/3-9/lpaxascfadaxcywenbpljkhdcahelbknlkuejnbadmssfhfrdpsbiegecpasvssovlgeykssjykklronvsjksopdzmol",
+   "ur:bytes/4-9/lpaaascfadaxcywenbpljkhdcasotkhemthydawydtaxneurlkosgwcekonertkbrlwmplssjtammdplolsbrdzcrtas",
+   "ur:bytes/5-9/lpahascfadaxcywenbpljkhdcatbbdfmssrkzmcwnezelennjpfzbgmuktrhtejscktelgfpdlrkfyfwdajldejokbwf",
+   "ur:bytes/6-9/lpamascfadaxcywenbpljkhdcackjlhkhybssklbwefectpfnbbectrljectpavyrolkzczcpkmwidmwoxkilghdsowp",
+   "ur:bytes/7-9/lpatascfadaxcywenbpljkhdcavszmwnjkwtclrtvaynhpahrtoxmwvwatmedibkaegdosftvandiodagdhthtrlnnhy",
+   "ur:bytes/8-9/lpayascfadaxcywenbpljkhdcadmsponkkbbhgsoltjntegepmttmoonftnbuoiyrehfrtsabzsttorodklubbuyaetk",
+   "ur:bytes/9-9/lpasascfadaxcywenbpljkhdcajskecpmdckihdyhphfotjojtfmlnwmadspaxrkytbztpbauotbgtgtaeaevtgavtny",
+   "ur:bytes/r1-9/lnadascfadaxcywenbpljkhdckgmguytgwldolchwdlnmehfenjekgtlreenmufnfdkiaxfhrebncazmechpkoadtyjpttvw",
+   "ur:bytes/r2-9/lnaoascfadaxcywenbpljkhdckmyasfgsfstoymsuebdsedlztiehkwkclbgfxgrtyvojemysptdsrtkisksvwadmhaolddk",
+   "ur:bytes/r3-9/lnaxascfadaxcywenbpljkhdcktkcwfgkpdifxprzteelttijeaykslpcmfnuejebgidhlswynwpkihyrymnamadiasezecf",
+   "ur:bytes/r4-9/lnaaascfadaxcywenbpljkhdckrtfwhhvaqzrskbhlhpcybgdaynjkjzvlzspynydwfhptpypaesnslediecaxadiyoysrba",
+   "ur:bytes/r5-9/lnahascfadaxcywenbpljkhdckeoenhgmnbtkkzmmdrftbylgrkihhktdawzimsfntckamgywsfyehntwevagmadlebsrhec"
+  ],
+  "decode_from": [
+   "ur:bytes/1-9/lpadascfadaxcywenbpljkhdcahkadaemejtswhhylkepmykhhtsytsnoyoyaxaedsuttydmmhhpktpmsrjtdkgslpgh",
+   "ur:bytes/3-9/lpaxascfadaxcywenbpljkhdcahelbknlkuejnbadmssfhfrdpsbiegecpasvssovlgeykssjykklronvsjksopdzmol",
+   "ur:bytes/5-9/lpahascfadaxcywenbpljkhdcatbbdfmssrkzmcwnezelennjpfzbgmuktrhtejscktelgfpdlrkfyfwdajldejokbwf",
+   "ur:bytes/7-9/lpatascfadaxcywenbpljkhdcavszmwnjkwtclrtvaynhpahrtoxmwvwatmedibkaegdosftvandiodagdhthtrlnnhy",
+   "ur:bytes/9-9/lpasascfadaxcywenbpljkhdcajskecpmdckihdyhphfotjojtfmlnwmadspaxrkytbztpbauotbgtgtaeaevtgavtny",
+   "ur:bytes/r1-9/lnadascfadaxcywenbpljkhdckgmguytgwldolchwdlnmehfenjekgtlreenmufnfdkiaxfhrebncazmechpkoadtyjpttvw",
+   "ur:bytes/r2-9/lnaoascfadaxcywenbpljkhdckmyasfgsfstoymsuebdsedlztiehkwkclbgfxgrtyvojemysptdsrtkisksvwadmhaolddk",
+   "ur:bytes/r3-9/lnaxascfadaxcywenbpljkhdcktkcwfgkpdifxprzteelttijeaykslpcmfnuejebgidhlswynwpkihyrymnamadiasezecf",
+   "ur:bytes/r4-9/lnaaascfadaxcywenbpljkhdckrtfwhhvaqzrskbhlhpcybgdaynjkjzvlzspynydwfhptpypaesnslediecaxadiyoysrba"
+  ]
+ },
+ "large": {
+  "seqLen": 334,
+  "fragmentLen": 30,
+  "checksum": 3254201130,
+  "repair_r1": "ur:bytes/r1-334/lnadcfadglcfdibwcyseyldndrhdckspdkcyhsuerypfjnvsfxrngdptrsoxenknstbsmdfglkgsbdclsndpjsdylsadiekkadpd",
+  "repair_r400": "ur:bytes/r400-334/lncfadmhcfadglcfdibwcyseyldndrhdckiypldrwzwyzcmnsrlrbwlkfypeihvsrsbsttbbztgasestzefllypfmewzteadgusoahgu",
+  "sha256_of_repair_cbor_r1_to_r400": "31aeca3ae59f64179a9734da1d0d69359587daa2c31999bd4eb8cd5e1b605d7b",
+  "decode_every_7th_missing": {
+   "missing": 47,
+   "repair_parts_used": 47
+  }
+ }
+}

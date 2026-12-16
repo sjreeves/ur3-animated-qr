@@ -6,7 +6,7 @@ import random
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", ".."))  # the package folder, for ur_repair.py and ur3.py
+sys.path.insert(0, os.path.join(HERE, "..", "..", "proposal"))  # for ur_repair.py and ur3.py
 import ur_repair as base  # noqa: E402
 import ur3  # noqa: E402
 

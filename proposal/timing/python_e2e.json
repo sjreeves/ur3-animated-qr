@@ -1,0 +1,222 @@
+[
+ {
+  "N": 100,
+  "frames_shown": 116,
+  "encode_seconds": 0.0012190840006951476,
+  "decode_seconds": 0.0020299619989145867,
+  "encode_per_frame": 1.0509344833578859e-05,
+  "payload": 3000,
+  "frag": 30,
+  "read_rate": 0.9,
+  "schedule": "ur2"
+ },
+ {
+  "N": 100,
+  "frames_shown": 107,
+  "encode_seconds": 0.003045343000394496,
+  "decode_seconds": 0.0035470260011152277,
+  "encode_per_frame": 2.8461149536397158e-05,
+  "payload": 3000,
+  "frag": 30,
+  "read_rate": 0.9,
+  "schedule": "repair"
+ },
+ {
+  "N": 100,
+  "frames_shown": 181,
+  "encode_seconds": 0.002990281999018407,
+  "decode_seconds": 0.003915233000952867,
+  "encode_per_frame": 1.6520895022201143e-05,
+  "payload": 3000,
+  "frag": 30,
+  "read_rate": 0.7,
+  "schedule": "ur2"
+ },
+ {
+  "N": 100,
+  "frames_shown": 145,
+  "encode_seconds": 0.015480684001431655,
+  "decode_seconds": 0.011738704999061156,
+  "encode_per_frame": 0.00010676333794090796,
+  "payload": 3000,
+  "frag": 30,
+  "read_rate": 0.7,
+  "schedule": "repair"
+ },
+ {
+  "N": 295,
+  "frames_shown": 370,
+  "encode_seconds": 0.007008511001004081,
+  "decode_seconds": 0.013092205999782891,
+  "encode_per_frame": 1.8941921624335354e-05,
+  "payload": 20000,
+  "frag": 68,
+  "read_rate": 0.9,
+  "schedule": "ur2"
+ },
+ {
+  "N": 295,
+  "frames_shown": 321,
+  "encode_seconds": 0.05183712999973977,
+  "decode_seconds": 0.04895332699743449,
+  "encode_per_frame": 0.0001614863862920242,
+  "payload": 20000,
+  "frag": 68,
+  "read_rate": 0.9,
+  "schedule": "repair"
+ },
+ {
+  "N": 295,
+  "frames_shown": 540,
+  "encode_seconds": 0.016077738001058606,
+  "decode_seconds": 0.023321103999933257,
+  "encode_per_frame": 2.977358889084927e-05,
+  "payload": 20000,
+  "frag": 68,
+  "read_rate": 0.7,
+  "schedule": "ur2"
+ },
+ {
+  "N": 295,
+  "frames_shown": 413,
+  "encode_seconds": 0.22786284599987994,
+  "decode_seconds": 0.15306666999958907,
+  "encode_per_frame": 0.0005517260193701693,
+  "payload": 20000,
+  "frag": 68,
+  "read_rate": 0.7,
+  "schedule": "repair"
+ },
+ {
+  "N": 667,
+  "frames_shown": 888,
+  "encode_seconds": 0.028294487003677204,
+  "decode_seconds": 0.06550325800026258,
+  "encode_per_frame": 3.186316104017703e-05,
+  "payload": 20000,
+  "frag": 30,
+  "read_rate": 0.9,
+  "schedule": "ur2"
+ },
+ {
+  "N": 667,
+  "frames_shown": 748,
+  "encode_seconds": 0.17439778900097735,
+  "decode_seconds": 0.1640154410008563,
+  "encode_per_frame": 0.00023315212433285744,
+  "payload": 20000,
+  "frag": 30,
+  "read_rate": 0.9,
+  "schedule": "repair"
+ },
+ {
+  "N": 667,
+  "frames_shown": 1424,
+  "encode_seconds": 0.08810493500027405,
+  "decode_seconds": 0.16460682299907603,
+  "encode_per_frame": 6.187144311816998e-05,
+  "payload": 20000,
+  "frag": 30,
+  "read_rate": 0.7,
+  "schedule": "ur2"
+ },
+ {
+  "N": 667,
+  "frames_shown": 947,
+  "encode_seconds": 0.5965469920010946,
+  "decode_seconds": 0.443531665000819,
+  "encode_per_frame": 0.0006299334656822541,
+  "payload": 20000,
+  "frag": 30,
+  "read_rate": 0.7,
+  "schedule": "repair"
+ },
+ {
+  "N": 508,
+  "frames_shown": 663,
+  "encode_seconds": 0.023202643002377954,
+  "decode_seconds": 0.048070828998334036,
+  "encode_per_frame": 3.499644495079631e-05,
+  "payload": 70000,
+  "frag": 138,
+  "read_rate": 0.9,
+  "schedule": "ur2"
+ },
+ {
+  "N": 508,
+  "frames_shown": 566,
+  "encode_seconds": 0.3665483129975655,
+  "decode_seconds": 0.34691535600063617,
+  "encode_per_frame": 0.0006476118604197271,
+  "payload": 70000,
+  "frag": 138,
+  "read_rate": 0.9,
+  "schedule": "repair"
+ },
+ {
+  "N": 508,
+  "frames_shown": 1039,
+  "encode_seconds": 0.06619297999804985,
+  "decode_seconds": 0.10181996800724846,
+  "encode_per_frame": 6.370835418484105e-05,
+  "payload": 70000,
+  "frag": 138,
+  "read_rate": 0.7,
+  "schedule": "ur2"
+ },
+ {
+  "N": 508,
+  "frames_shown": 701,
+  "encode_seconds": 1.2060800310046034,
+  "decode_seconds": 0.8494383839968123,
+  "encode_per_frame": 0.0017205135962975798,
+  "payload": 70000,
+  "frag": 138,
+  "read_rate": 0.7,
+  "schedule": "repair"
+ },
+ {
+  "N": 1030,
+  "frames_shown": 1363,
+  "encode_seconds": 0.07098477900240141,
+  "decode_seconds": 0.18173504300034438,
+  "encode_per_frame": 5.207980851240015e-05,
+  "payload": 70000,
+  "frag": 68,
+  "read_rate": 0.9,
+  "schedule": "ur2"
+ },
+ {
+  "N": 1030,
+  "frames_shown": 1145,
+  "encode_seconds": 0.7947693240023455,
+  "decode_seconds": 0.7048990419989423,
+  "encode_per_frame": 0.0006941216803513934,
+  "payload": 70000,
+  "frag": 68,
+  "read_rate": 0.9,
+  "schedule": "repair"
+ },
+ {
+  "N": 1030,
+  "frames_shown": 2242,
+  "encode_seconds": 0.2202285610017043,
+  "decode_seconds": 0.43255157599537597,
+  "encode_per_frame": 9.82286177527673e-05,
+  "payload": 70000,
+  "frag": 68,
+  "read_rate": 0.7,
+  "schedule": "ur2"
+ },
+ {
+  "N": 1030,
+  "frames_shown": 1473,
+  "encode_seconds": 2.929636635001316,
+  "decode_seconds": 2.2133441029980077,
+  "encode_per_frame": 0.0019888911303471255,
+  "payload": 70000,
+  "frag": 68,
+  "read_rate": 0.7,
+  "schedule": "repair"
+ }
+]

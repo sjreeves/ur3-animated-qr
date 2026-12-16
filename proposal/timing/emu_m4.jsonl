@@ -1,0 +1,251 @@
+{"target": "m4", "kernel": "table_init", "instr": 656134, "loads": 117, "stores": 196834, "blocks": 13127}
+{"target": "m4", "kernel": "bytewords_part", "frag": 30, "ret": 92, "instr": 1012, "loads": 225, "stores": 117, "blocks": 119}
+{"target": "m4", "kernel": "base32_part", "frag": 30, "ret": 74, "instr": 2473, "loads": 421, "stores": 198, "blocks": 427}
+{"target": "m4", "kernel": "bytewords_part", "frag": 68, "ret": 168, "instr": 1784, "loads": 415, "stores": 213, "blocks": 197}
+{"target": "m4", "kernel": "base32_part", "frag": 68, "ret": 135, "instr": 4459, "loads": 769, "stores": 358, "blocks": 769}
+{"target": "m4", "kernel": "bytewords_part", "frag": 138, "ret": 308, "instr": 3253, "loads": 765, "stores": 387, "blocks": 362}
+{"target": "m4", "kernel": "base32_part", "frag": 138, "ret": 247, "instr": 8145, "loads": 1415, "stores": 652, "blocks": 1410}
+{"target": "m4", "kernel": "bytewords_part", "frag": 465, "ret": 962, "instr": 10031, "loads": 2400, "stores": 1205, "blocks": 1095}
+{"target": "m4", "kernel": "base32_part", "frag": 465, "ret": 770, "instr": 25306, "loads": 4422, "stores": 2025, "blocks": 4384}
+{"target": "m4", "kernel": "bytewords_part", "frag": 1150, "ret": 2332, "instr": 24252, "loads": 5825, "stores": 2917, "blocks": 2639}
+{"target": "m4", "kernel": "base32_part", "frag": 1150, "ret": 1866, "instr": 61273, "loads": 10725, "stores": 4902, "blocks": 10619}
+{"target": "m4", "kernel": "lt_mixed_part", "payload": 3000, "frag": 30, "N": 100, "parts": 20, "ret": 340, "instr": 12127.95, "loads": 1659.0, "stores": 1211.55, "blocks": 1004.0}
+{"target": "m4", "kernel": "encode_repair_part", "method": "tables", "payload": 3000, "frag": 30, "N": 100, "ret": 26856, "instr": 20231, "loads": 7264, "stores": 2012, "blocks": 3357}
+{"target": "m4", "kernel": "row_update", "method": "tables", "payload": 3000, "frag": 30, "N": 100, "loss": 0.1, "e": 10, "ret": 51929, "instr": 18218, "loads": 6539, "stores": 1812, "blocks": 3023}
+{"target": "m4", "kernel": "final_solve", "method": "tables", "payload": 3000, "frag": 30, "N": 100, "loss": 0.1, "e": 10, "ret": 11602, "instr": 36239, "loads": 12192, "stores": 2312, "blocks": 6298}
+{"target": "m4", "kernel": "encode_repair_part", "method": "nibble", "payload": 3000, "frag": 30, "N": 100, "ret": 26856, "instr": 89810, "loads": 11815, "stores": 9211, "blocks": 5454}
+{"target": "m4", "kernel": "row_update", "method": "nibble", "payload": 3000, "frag": 30, "N": 100, "loss": 0.1, "e": 10, "ret": 51929, "instr": 81663, "loads": 10636, "stores": 8291, "blocks": 4989}
+{"target": "m4", "kernel": "final_solve", "method": "nibble", "payload": 3000, "frag": 30, "N": 100, "loss": 0.1, "e": 10, "ret": 11602, "instr": 254396, "loads": 14492, "stores": 9532, "blocks": 22315}
+{"target": "m4", "kernel": "encode_repair_part", "method": "bitwise", "payload": 3000, "frag": 30, "N": 100, "ret": 26856, "instr": 303531, "loads": 3915, "stores": 2211, "blocks": 29665}
+{"target": "m4", "kernel": "row_update", "method": "bitwise", "payload": 3000, "frag": 30, "N": 100, "loss": 0.1, "e": 10, "ret": 51929, "instr": 273958, "loads": 3526, "stores": 1991, "blocks": 26774}
+{"target": "m4", "kernel": "final_solve", "method": "bitwise", "payload": 3000, "frag": 30, "N": 100, "loss": 0.1, "e": 10, "ret": 11602, "instr": 468546, "loads": 6592, "stores": 2532, "blocks": 46565}
+{"target": "m4", "kernel": "row_update", "method": "tables", "payload": 3000, "frag": 30, "N": 100, "loss": 0.3, "e": 30, "ret": 24187, "instr": 14188, "loads": 5089, "stores": 1412, "blocks": 2353}
+{"target": "m4", "kernel": "final_solve", "method": "tables", "payload": 3000, "frag": 30, "N": 100, "loss": 0.3, "e": 30, "ret": 24060, "instr": 319269, "loads": 108702, "stores": 19492, "blocks": 55478}
+{"target": "m4", "kernel": "row_update", "method": "nibble", "payload": 3000, "frag": 30, "N": 100, "loss": 0.3, "e": 30, "ret": 24187, "instr": 64798, "loads": 8276, "stores": 6451, "blocks": 4004}
+{"target": "m4", "kernel": "final_solve", "method": "nibble", "payload": 3000, "frag": 30, "N": 100, "loss": 0.3, "e": 30, "ret": 24060, "instr": 2003726, "loads": 128952, "stores": 84352, "blocks": 172455}
+{"target": "m4", "kernel": "row_update", "method": "bitwise", "payload": 3000, "frag": 30, "N": 100, "loss": 0.3, "e": 30, "ret": 24187, "instr": 214175, "loads": 2746, "stores": 1551, "blocks": 20931}
+{"target": "m4", "kernel": "final_solve", "method": "bitwise", "payload": 3000, "frag": 30, "N": 100, "loss": 0.3, "e": 30, "ret": 24060, "instr": 3927776, "loads": 57852, "stores": 21352, "blocks": 390405}
+{"target": "m4", "kernel": "lt_mixed_part", "payload": 3000, "frag": 68, "N": 45, "parts": 20, "ret": 146, "instr": 7157.9, "loads": 989.9, "stores": 646.6, "blocks": 482.4}
+{"target": "m4", "kernel": "encode_repair_part", "method": "tables", "payload": 3000, "frag": 68, "N": 45, "ret": 35604, "instr": 17788, "loads": 6921, "stores": 1767, "blocks": 2820}
+{"target": "m4", "kernel": "row_update", "method": "tables", "payload": 3000, "frag": 68, "N": 45, "loss": 0.1, "e": 5, "ret": 60966, "instr": 15824, "loads": 6155, "stores": 1572, "blocks": 2507}
+{"target": "m4", "kernel": "final_solve", "method": "tables", "payload": 3000, "frag": 68, "N": 45, "loss": 0.1, "e": 5, "ret": 34205, "instr": 14318, "loads": 5107, "stores": 1192, "blocks": 2363}
+{"target": "m4", "kernel": "encode_repair_part", "method": "nibble", "payload": 3000, "frag": 68, "N": 45, "ret": 35604, "instr": 59093, "loads": 11265, "stores": 5231, "blocks": 2852}
+{"target": "m4", "kernel": "row_update", "method": "nibble", "payload": 3000, "frag": 68, "N": 45, "loss": 0.1, "e": 5, "ret": 60966, "instr": 53297, "loads": 10016, "stores": 4651, "blocks": 2608}
+{"target": "m4", "kernel": "final_solve", "method": "nibble", "payload": 3000, "frag": 68, "N": 45, "loss": 0.1, "e": 5, "ret": 34205, "instr": 84050, "loads": 6977, "stores": 3127, "blocks": 6803}
+{"target": "m4", "kernel": "encode_repair_part", "method": "bitwise", "payload": 3000, "frag": 68, "N": 45, "ret": 35604, "instr": 287695, "loads": 3480, "stores": 1856, "blocks": 27639}
+{"target": "m4", "kernel": "row_update", "method": "bitwise", "payload": 3000, "frag": 68, "N": 45, "loss": 0.1, "e": 5, "ret": 60966, "instr": 256621, "loads": 3096, "stores": 1651, "blocks": 24652}
+{"target": "m4", "kernel": "final_solve", "method": "bitwise", "payload": 3000, "frag": 68, "N": 45, "loss": 0.1, "e": 5, "ret": 34205, "instr": 212640, "loads": 2652, "stores": 1252, "blocks": 20718}
+{"target": "m4", "kernel": "row_update", "method": "tables", "payload": 3000, "frag": 68, "N": 45, "loss": 0.3, "e": 14, "ret": 18793, "instr": 12281, "loads": 4772, "stores": 1221, "blocks": 1946}
+{"target": "m4", "kernel": "final_solve", "method": "tables", "payload": 3000, "frag": 68, "N": 45, "loss": 0.3, "e": 14, "ret": 50122, "instr": 108487, "loads": 39674, "stores": 8338, "blocks": 17984}
+{"target": "m4", "kernel": "row_update", "method": "nibble", "payload": 3000, "frag": 68, "N": 45, "loss": 0.3, "e": 14, "ret": 18793, "instr": 42434, "loads": 7766, "stores": 3607, "blocks": 2130}
+{"target": "m4", "kernel": "final_solve", "method": "nibble", "payload": 3000, "frag": 68, "N": 45, "loss": 0.3, "e": 14, "ret": 50122, "instr": 535960, "loads": 54136, "stores": 23458, "blocks": 41197}
+{"target": "m4", "kernel": "row_update", "method": "bitwise", "payload": 3000, "frag": 68, "N": 45, "loss": 0.3, "e": 14, "ret": 18793, "instr": 199877, "loads": 2403, "stores": 1282, "blocks": 19202}
+{"target": "m4", "kernel": "final_solve", "method": "bitwise", "payload": 3000, "frag": 68, "N": 45, "loss": 0.3, "e": 14, "ret": 50122, "instr": 1537114, "loads": 20228, "stores": 8758, "blocks": 149655}
+{"target": "m4", "kernel": "lt_mixed_part", "payload": 3000, "frag": 138, "N": 22, "parts": 20, "ret": 125, "instr": 7099.4, "loads": 1084.0, "stores": 674.25, "blocks": 450.8}
+{"target": "m4", "kernel": "encode_repair_part", "method": "tables", "payload": 3000, "frag": 138, "N": 22, "ret": 58298, "instr": 16437, "loads": 6668, "stores": 1640, "blocks": 2527}
+{"target": "m4", "kernel": "row_update", "method": "tables", "payload": 3000, "frag": 138, "N": 22, "loss": 0.1, "e": 2, "ret": 36234, "instr": 14954, "loads": 6065, "stores": 1492, "blocks": 2297}
+{"target": "m4", "kernel": "final_solve", "method": "tables", "payload": 3000, "frag": 138, "N": 22, "loss": 0.1, "e": 2, "ret": 36010, "instr": 4049, "loads": 1440, "stores": 440, "blocks": 638}
+{"target": "m4", "kernel": "encode_repair_part", "method": "nibble", "payload": 3000, "frag": 138, "N": 22, "ret": 58298, "instr": 45516, "loads": 10883, "stores": 3531, "blocks": 1731}
+{"target": "m4", "kernel": "row_update", "method": "nibble", "payload": 3000, "frag": 138, "N": 22, "loss": 0.1, "e": 2, "ret": 36234, "instr": 41769, "loads": 9896, "stores": 3211, "blocks": 1610}
+{"target": "m4", "kernel": "final_solve", "method": "nibble", "payload": 3000, "frag": 138, "N": 22, "loss": 0.1, "e": 2, "ret": 36010, "instr": 20306, "loads": 2130, "stores": 788, "blocks": 1553}
+{"target": "m4", "kernel": "encode_repair_part", "method": "bitwise", "payload": 3000, "frag": 138, "N": 22, "ret": 58298, "instr": 276703, "loads": 3249, "stores": 1683, "blocks": 26398}
+{"target": "m4", "kernel": "row_update", "method": "bitwise", "payload": 3000, "frag": 138, "N": 22, "loss": 0.1, "e": 2, "ret": 36234, "instr": 251999, "loads": 2956, "stores": 1531, "blocks": 24040}
+{"target": "m4", "kernel": "final_solve", "method": "bitwise", "payload": 3000, "frag": 138, "N": 22, "loss": 0.1, "e": 2, "ret": 36010, "instr": 62638, "loads": 742, "stores": 452, "blocks": 6065}
+{"target": "m4", "kernel": "row_update", "method": "tables", "payload": 3000, "frag": 138, "N": 22, "loss": 0.3, "e": 7, "ret": 27232, "instr": 11235, "loads": 4551, "stores": 1122, "blocks": 1726}
+{"target": "m4", "kernel": "final_solve", "method": "tables", "payload": 3000, "frag": 138, "N": 22, "loss": 0.3, "e": 7, "ret": 42225, "instr": 45129, "loads": 17260, "stores": 4110, "blocks": 7176}
+{"target": "m4", "kernel": "row_update", "method": "nibble", "payload": 3000, "frag": 138, "N": 22, "loss": 0.3, "e": 7, "ret": 27232, "instr": 32763, "loads": 7426, "stores": 2411, "blocks": 1345}
+{"target": "m4", "kernel": "final_solve", "method": "nibble", "payload": 3000, "frag": 138, "N": 22, "loss": 0.3, "e": 7, "ret": 42225, "instr": 182179, "loads": 25555, "stores": 8338, "blocks": 12173}
+{"target": "m4", "kernel": "row_update", "method": "bitwise", "payload": 3000, "frag": 138, "N": 22, "loss": 0.3, "e": 7, "ret": 27232, "instr": 190243, "loads": 2221, "stores": 1151, "blocks": 18150}
+{"target": "m4", "kernel": "final_solve", "method": "bitwise", "payload": 3000, "frag": 138, "N": 22, "loss": 0.3, "e": 7, "ret": 42225, "instr": 698667, "loads": 8552, "stores": 4222, "blocks": 67256}
+{"target": "m4", "kernel": "lt_mixed_part", "payload": 3000, "frag": 465, "N": 7, "parts": 20, "ret": 43, "instr": 5724.1, "loads": 991.25, "stores": 670.95, "blocks": 293.25}
+{"target": "m4", "kernel": "encode_repair_part", "method": "tables", "payload": 3000, "frag": 465, "N": 7, "ret": 13818, "instr": 16764, "loads": 7009, "stores": 1678, "blocks": 2532}
+{"target": "m4", "kernel": "row_update", "method": "tables", "payload": 3000, "frag": 465, "N": 7, "loss": 0.1, "e": 1, "ret": 52949, "instr": 14384, "loads": 6011, "stores": 1440, "blocks": 2171}
+{"target": "m4", "kernel": "final_solve", "method": "tables", "payload": 3000, "frag": 465, "N": 7, "loss": 0.1, "e": 1, "ret": 14921, "instr": 3090, "loads": 1070, "stores": 443, "blocks": 465}
+{"target": "m4", "kernel": "encode_repair_part", "method": "nibble", "payload": 3000, "frag": 465, "N": 7, "ret": 13818, "instr": 39691, "loads": 11509, "stores": 2566, "blocks": 1140}
+{"target": "m4", "kernel": "row_update", "method": "nibble", "payload": 3000, "frag": 465, "N": 7, "loss": 0.1, "e": 1, "ret": 52949, "instr": 34873, "loads": 9868, "stores": 2201, "blocks": 1061}
+{"target": "m4", "kernel": "final_solve", "method": "nibble", "payload": 3000, "frag": 465, "N": 7, "loss": 0.1, "e": 1, "ret": 14921, "instr": 10180, "loads": 1698, "stores": 572, "blocks": 639}
+{"target": "m4", "kernel": "encode_repair_part", "method": "bitwise", "payload": 3000, "frag": 465, "N": 7, "ret": 13818, "instr": 291294, "loads": 3340, "stores": 1691, "blocks": 27653}
+{"target": "m4", "kernel": "row_update", "method": "bitwise", "payload": 3000, "frag": 465, "N": 7, "loss": 0.1, "e": 1, "ret": 52949, "instr": 250682, "loads": 2866, "stores": 1451, "blocks": 23800}
+{"target": "m4", "kernel": "final_solve", "method": "bitwise", "payload": 3000, "frag": 465, "N": 7, "loss": 0.1, "e": 1, "ret": 14921, "instr": 46062, "loads": 531, "stores": 447, "blocks": 4421}
+{"target": "m4", "kernel": "row_update", "method": "tables", "payload": 3000, "frag": 465, "N": 7, "loss": 0.3, "e": 2, "ret": 61965, "instr": 12001, "loads": 5012, "stores": 1202, "blocks": 1810}
+{"target": "m4", "kernel": "final_solve", "method": "tables", "payload": 3000, "frag": 465, "N": 7, "loss": 0.3, "e": 2, "ret": 53453, "instr": 11183, "loads": 4228, "stores": 1342, "blocks": 1704}
+{"target": "m4", "kernel": "row_update", "method": "nibble", "payload": 3000, "frag": 465, "N": 7, "loss": 0.3, "e": 2, "ret": 61965, "instr": 29469, "loads": 8226, "stores": 1836, "blocks": 925}
+{"target": "m4", "kernel": "final_solve", "method": "nibble", "payload": 3000, "frag": 465, "N": 7, "loss": 0.3, "e": 2, "ret": 53453, "instr": 33178, "loads": 6722, "stores": 1854, "blocks": 1769}
+{"target": "m4", "kernel": "row_update", "method": "bitwise", "payload": 3000, "frag": 465, "N": 7, "loss": 0.3, "e": 2, "ret": 61965, "instr": 208967, "loads": 2391, "stores": 1211, "blocks": 19843}
+{"target": "m4", "kernel": "final_solve", "method": "bitwise", "payload": 3000, "frag": 465, "N": 7, "loss": 0.3, "e": 2, "ret": 53453, "instr": 177454, "loads": 2054, "stores": 1354, "blocks": 16965}
+{"target": "m4", "kernel": "lt_mixed_part", "payload": 3000, "frag": 1150, "N": 3, "parts": 20, "ret": 36, "instr": 7208.4, "loads": 1442.65, "stores": 1055.05, "blocks": 380.45}
+{"target": "m4", "kernel": "encode_repair_part", "method": "tables", "payload": 3000, "frag": 1150, "N": 3, "ret": 40380, "instr": 17463, "loads": 7366, "stores": 1748, "blocks": 2629}
+{"target": "m4", "kernel": "row_update", "method": "tables", "payload": 3000, "frag": 1150, "N": 3, "loss": 0.1, "e": 1, "ret": 22039, "instr": 11665, "loads": 4915, "stores": 1168, "blocks": 1755}
+{"target": "m4", "kernel": "final_solve", "method": "tables", "payload": 3000, "frag": 1150, "N": 3, "loss": 0.1, "e": 1, "ret": 38145, "instr": 7109, "loads": 2524, "stores": 1042, "blocks": 1063}
+{"target": "m4", "kernel": "encode_repair_part", "method": "nibble", "payload": 3000, "frag": 1150, "N": 3, "ret": 40380, "instr": 39525, "loads": 12126, "stores": 2385, "blocks": 1021}
+{"target": "m4", "kernel": "row_update", "method": "nibble", "payload": 3000, "frag": 1150, "N": 3, "loss": 0.1, "e": 1, "ret": 22039, "instr": 27562, "loads": 8089, "stores": 1593, "blocks": 803}
+{"target": "m4", "kernel": "final_solve", "method": "nibble", "payload": 3000, "frag": 1150, "N": 3, "loss": 0.1, "e": 1, "ret": 38145, "instr": 16936, "loads": 4095, "stores": 1256, "blocks": 773}
+{"target": "m4", "kernel": "encode_repair_part", "method": "bitwise", "payload": 3000, "frag": 1150, "N": 3, "ret": 40380, "instr": 306575, "loads": 3489, "stores": 1755, "blocks": 29069}
+{"target": "m4", "kernel": "row_update", "method": "bitwise", "payload": 3000, "frag": 1150, "N": 3, "loss": 0.1, "e": 1, "ret": 22039, "instr": 205335, "loads": 2331, "stores": 1173, "blocks": 19478}
+{"target": "m4", "kernel": "final_solve", "method": "bitwise", "payload": 3000, "frag": 1150, "N": 3, "loss": 0.1, "e": 1, "ret": 38145, "instr": 106323, "loads": 1216, "stores": 1046, "blocks": 10156}
+{"target": "m4", "kernel": "row_update", "method": "tables", "payload": 3000, "frag": 1150, "N": 3, "loss": 0.3, "e": 1, "ret": 22039, "instr": 11665, "loads": 4915, "stores": 1168, "blocks": 1755}
+{"target": "m4", "kernel": "final_solve", "method": "tables", "payload": 3000, "frag": 1150, "N": 3, "loss": 0.3, "e": 1, "ret": 38145, "instr": 7109, "loads": 2524, "stores": 1042, "blocks": 1063}
+{"target": "m4", "kernel": "row_update", "method": "nibble", "payload": 3000, "frag": 1150, "N": 3, "loss": 0.3, "e": 1, "ret": 22039, "instr": 27562, "loads": 8089, "stores": 1593, "blocks": 803}
+{"target": "m4", "kernel": "final_solve", "method": "nibble", "payload": 3000, "frag": 1150, "N": 3, "loss": 0.3, "e": 1, "ret": 38145, "instr": 16936, "loads": 4095, "stores": 1256, "blocks": 773}
+{"target": "m4", "kernel": "row_update", "method": "bitwise", "payload": 3000, "frag": 1150, "N": 3, "loss": 0.3, "e": 1, "ret": 22039, "instr": 205335, "loads": 2331, "stores": 1173, "blocks": 19478}
+{"target": "m4", "kernel": "final_solve", "method": "bitwise", "payload": 3000, "frag": 1150, "N": 3, "loss": 0.3, "e": 1, "ret": 38145, "instr": 106323, "loads": 1216, "stores": 1046, "blocks": 10156}
+{"target": "m4", "kernel": "lt_mixed_part", "payload": 20000, "frag": 30, "N": 667, "parts": 20, "ret": 2081, "instr": 105499.3, "loads": 22263.95, "stores": 20544.15, "blocks": 10459.2}
+{"target": "m4", "kernel": "encode_repair_part", "method": "tables", "payload": 20000, "frag": 30, "N": 667, "ret": 30726, "instr": 134480, "loads": 48370, "stores": 13352, "blocks": 22353}
+{"target": "m4", "kernel": "row_update", "method": "tables", "payload": 20000, "frag": 30, "N": 667, "loss": 0.1, "e": 67, "ret": 2661, "instr": 120984, "loads": 43515, "stores": 12012, "blocks": 20107}
+{"target": "m4", "kernel": "final_solve", "method": "tables", "payload": 20000, "frag": 30, "N": 667, "loss": 0.1, "e": 67, "ret": 37594, "instr": 1582772, "loads": 540702, "stores": 95564, "blocks": 274909}
+{"target": "m4", "kernel": "encode_repair_part", "method": "nibble", "payload": 20000, "frag": 30, "N": 667, "ret": 30726, "instr": 616386, "loads": 78721, "stores": 61375, "blocks": 37783}
+{"target": "m4", "kernel": "row_update", "method": "nibble", "payload": 20000, "frag": 30, "N": 667, "loss": 0.1, "e": 67, "ret": 2661, "instr": 557968, "loads": 70816, "stores": 55211, "blocks": 34309}
+{"target": "m4", "kernel": "final_solve", "method": "nibble", "payload": 20000, "frag": 30, "N": 667, "loss": 0.1, "e": 67, "ret": 37594, "instr": 10020513, "loads": 641068, "stores": 418906, "blocks": 859040}
+{"target": "m4", "kernel": "encode_repair_part", "method": "bitwise", "payload": 20000, "frag": 30, "N": 667, "ret": 30726, "instr": 2043133, "loads": 26028, "stores": 14685, "blocks": 199382}
+{"target": "m4", "kernel": "row_update", "method": "bitwise", "payload": 20000, "frag": 30, "N": 667, "loss": 0.1, "e": 67, "ret": 2661, "instr": 1841350, "loads": 23416, "stores": 13211, "blocks": 179671}
+{"target": "m4", "kernel": "final_solve", "method": "bitwise", "payload": 20000, "frag": 30, "N": 667, "loss": 0.1, "e": 67, "ret": 37594, "instr": 19637023, "loads": 286437, "stores": 104676, "blocks": 1947924}
+{"target": "m4", "kernel": "row_update", "method": "tables", "payload": 20000, "frag": 30, "N": 667, "loss": 0.3, "e": 200, "ret": 4069, "instr": 94183, "loads": 33871, "stores": 9352, "blocks": 15653}
+{"target": "m4", "kernel": "final_solve", "method": "tables", "payload": 20000, "frag": 30, "N": 667, "loss": 0.3, "e": 200, "ret": 30579, "instr": 14071099, "loads": 4812812, "stores": 843822, "blocks": 2443808}
+{"target": "m4", "kernel": "row_update", "method": "nibble", "payload": 20000, "frag": 30, "N": 667, "loss": 0.3, "e": 200, "ret": 4069, "instr": 438642, "loads": 55122, "stores": 42975, "blocks": 27106}
+{"target": "m4", "kernel": "final_solve", "method": "nibble", "payload": 20000, "frag": 30, "N": 667, "loss": 0.3, "e": 200, "ret": 30579, "instr": 88415153, "loads": 5704612, "stores": 3724222, "blocks": 7561122}
+{"target": "m4", "kernel": "row_update", "method": "bitwise", "payload": 20000, "frag": 30, "N": 667, "loss": 0.3, "e": 200, "ret": 4069, "instr": 1436880, "loads": 18229, "stores": 10285, "blocks": 140186}
+{"target": "m4", "kernel": "final_solve", "method": "bitwise", "payload": 20000, "frag": 30, "N": 667, "loss": 0.3, "e": 200, "ret": 30579, "instr": 173841953, "loads": 2544612, "stores": 924222, "blocks": 17239922}
+{"target": "m4", "kernel": "lt_mixed_part", "payload": 20000, "frag": 68, "N": 295, "parts": 20, "ret": 1939, "instr": 70000.4, "loads": 12568.55, "stores": 10041.7, "blocks": 6708.35}
+{"target": "m4", "kernel": "encode_repair_part", "method": "tables", "payload": 20000, "frag": 68, "N": 295, "ret": 40285, "instr": 116162, "loads": 45295, "stores": 11517, "blocks": 18446}
+{"target": "m4", "kernel": "row_update", "method": "tables", "payload": 20000, "frag": 68, "N": 295, "loss": 0.1, "e": 30, "ret": 27306, "instr": 104361, "loads": 40692, "stores": 10347, "blocks": 16570}
+{"target": "m4", "kernel": "final_solve", "method": "tables", "payload": 20000, "frag": 68, "N": 295, "loss": 0.1, "e": 30, "ret": 54256, "instr": 493119, "loads": 181602, "stores": 37042, "blocks": 81728}
+{"target": "m4", "kernel": "encode_repair_part", "method": "nibble", "payload": 20000, "frag": 68, "N": 295, "ret": 40285, "instr": 378096, "loads": 73765, "stores": 34231, "blocks": 17681}
+{"target": "m4", "kernel": "row_update", "method": "nibble", "payload": 20000, "frag": 68, "N": 295, "loss": 0.1, "e": 30, "ret": 27306, "instr": 341928, "loads": 66266, "stores": 30751, "blocks": 16094}
+{"target": "m4", "kernel": "final_solve", "method": "nibble", "payload": 20000, "frag": 68, "N": 295, "loss": 0.1, "e": 30, "ret": 54256, "instr": 2385117, "loads": 247752, "stores": 106402, "blocks": 180836}
+{"target": "m4", "kernel": "encode_repair_part", "method": "bitwise", "payload": 20000, "frag": 68, "N": 295, "ret": 40285, "instr": 1879310, "loads": 22730, "stores": 12106, "blocks": 180410}
+{"target": "m4", "kernel": "row_update", "method": "bitwise", "payload": 20000, "frag": 68, "N": 295, "loss": 0.1, "e": 30, "ret": 27306, "instr": 1690506, "loads": 20421, "stores": 10876, "blocks": 162277}
+{"target": "m4", "kernel": "final_solve", "method": "bitwise", "payload": 20000, "frag": 68, "N": 295, "loss": 0.1, "e": 30, "ret": 54256, "instr": 6967827, "loads": 92052, "stores": 38902, "blocks": 677546}
+{"target": "m4", "kernel": "row_update", "method": "tables", "payload": 20000, "frag": 68, "N": 295, "loss": 0.3, "e": 89, "ret": 51219, "instr": 81144, "loads": 31635, "stores": 8046, "blocks": 12883}
+{"target": "m4", "kernel": "final_solve", "method": "tables", "payload": 20000, "frag": 68, "N": 295, "loss": 0.3, "e": 89, "ret": 61043, "instr": 4314551, "loads": 1595248, "stores": 319888, "blocks": 714767}
+{"target": "m4", "kernel": "row_update", "method": "nibble", "payload": 20000, "frag": 68, "N": 295, "loss": 0.3, "e": 89, "ret": 51219, "instr": 267625, "loads": 51516, "stores": 23907, "blocks": 12685}
+{"target": "m4", "kernel": "final_solve", "method": "nibble", "payload": 20000, "frag": 68, "N": 295, "loss": 0.3, "e": 89, "ret": 61043, "instr": 20264182, "loads": 2176151, "stores": 929983, "blocks": 1517928}
+{"target": "m4", "kernel": "row_update", "method": "bitwise", "payload": 20000, "frag": 68, "N": 295, "loss": 0.3, "e": 89, "ret": 51219, "instr": 1315254, "loads": 15878, "stores": 8457, "blocks": 126258}
+{"target": "m4", "kernel": "final_solve", "method": "bitwise", "payload": 20000, "frag": 68, "N": 295, "loss": 0.3, "e": 89, "ret": 61043, "instr": 60517725, "loads": 805818, "stores": 335908, "blocks": 5882310}
+{"target": "m4", "kernel": "lt_mixed_part", "payload": 20000, "frag": 138, "N": 145, "parts": 20, "ret": 604, "instr": 24443.5, "loads": 4397.1, "stores": 3084.2, "blocks": 2069.9}
+{"target": "m4", "kernel": "encode_repair_part", "method": "tables", "payload": 20000, "frag": 138, "N": 145, "ret": 45860, "instr": 107888, "loads": 43876, "stores": 10742, "blocks": 16610}
+{"target": "m4", "kernel": "row_update", "method": "tables", "payload": 20000, "frag": 138, "N": 145, "loss": 0.1, "e": 15, "ret": 25011, "instr": 96738, "loads": 39339, "stores": 9632, "blocks": 14893}
+{"target": "m4", "kernel": "final_solve", "method": "tables", "payload": 20000, "frag": 138, "N": 145, "loss": 0.1, "e": 15, "ret": 62429, "instr": 203783, "loads": 79002, "stores": 17782, "blocks": 32408}
+{"target": "m4", "kernel": "encode_repair_part", "method": "nibble", "payload": 20000, "frag": 138, "N": 145, "ret": 45860, "instr": 283004, "loads": 71645, "stores": 23211, "blocks": 9683}
+{"target": "m4", "kernel": "row_update", "method": "nibble", "payload": 20000, "frag": 138, "N": 145, "loss": 0.1, "e": 15, "ret": 25011, "instr": 255149, "loads": 64236, "stores": 20811, "blocks": 8815}
+{"target": "m4", "kernel": "final_solve", "method": "nibble", "payload": 20000, "frag": 138, "N": 145, "loss": 0.1, "e": 15, "ret": 62429, "instr": 775525, "loads": 116967, "stores": 37162, "blocks": 49633}
+{"target": "m4", "kernel": "encode_repair_part", "method": "bitwise", "payload": 20000, "frag": 138, "N": 145, "ret": 45860, "instr": 1808409, "loads": 21330, "stores": 11031, "blocks": 172413}
+{"target": "m4", "kernel": "row_update", "method": "bitwise", "payload": 20000, "frag": 138, "N": 145, "loss": 0.1, "e": 15, "ret": 25011, "instr": 1622678, "loads": 19126, "stores": 9891, "blocks": 154704}
+{"target": "m4", "kernel": "final_solve", "method": "bitwise", "payload": 20000, "frag": 138, "N": 145, "loss": 0.1, "e": 15, "ret": 62429, "instr": 3145150, "loads": 38892, "stores": 18262, "blocks": 302383}
+{"target": "m4", "kernel": "row_update", "method": "tables", "payload": 20000, "frag": 138, "N": 145, "loss": 0.3, "e": 44, "ret": 50639, "instr": 75177, "loads": 30567, "stores": 7486, "blocks": 11572}
+{"target": "m4", "kernel": "final_solve", "method": "tables", "payload": 20000, "frag": 138, "N": 145, "loss": 0.3, "e": 44, "ret": 58349, "instr": 1738099, "loads": 678668, "stores": 147818, "blocks": 276372}
+{"target": "m4", "kernel": "row_update", "method": "nibble", "payload": 20000, "frag": 138, "N": 145, "loss": 0.3, "e": 44, "ret": 50639, "instr": 199605, "loads": 49910, "stores": 16171, "blocks": 6979}
+{"target": "m4", "kernel": "final_solve", "method": "nibble", "payload": 20000, "frag": 138, "N": 145, "loss": 0.3, "e": 44, "ret": 58349, "instr": 6274235, "loads": 1004796, "stores": 314402, "blocks": 387356}
+{"target": "m4", "kernel": "row_update", "method": "bitwise", "payload": 20000, "frag": 138, "N": 145, "loss": 0.3, "e": 44, "ret": 50639, "instr": 1261547, "loads": 14863, "stores": 7687, "blocks": 120276}
+{"target": "m4", "kernel": "final_solve", "method": "bitwise", "payload": 20000, "frag": 138, "N": 145, "loss": 0.3, "e": 44, "ret": 58349, "instr": 26609979, "loads": 333004, "stores": 151778, "blocks": 2557260}
+{"target": "m4", "kernel": "lt_mixed_part", "payload": 20000, "frag": 465, "N": 44, "parts": 20, "ret": 123, "instr": 9958.8, "loads": 1985.15, "stores": 1284.5, "blocks": 603.45}
+{"target": "m4", "kernel": "encode_repair_part", "method": "tables", "payload": 20000, "frag": 465, "N": 44, "ret": 29044, "instr": 104955, "loads": 43992, "stores": 10484, "blocks": 15869}
+{"target": "m4", "kernel": "row_update", "method": "tables", "payload": 20000, "frag": 465, "N": 44, "loss": 0.1, "e": 4, "ret": 8942, "instr": 95424, "loads": 39995, "stores": 9532, "blocks": 14427}
+{"target": "m4", "kernel": "final_solve", "method": "tables", "payload": 20000, "frag": 465, "N": 44, "loss": 0.1, "e": 4, "ret": 22177, "instr": 42567, "loads": 16820, "stores": 4574, "blocks": 6512}
+{"target": "m4", "kernel": "encode_repair_part", "method": "nibble", "payload": 20000, "frag": 465, "N": 44, "ret": 29044, "instr": 226354, "loads": 72263, "stores": 16071, "blocks": 4906}
+{"target": "m4", "kernel": "row_update", "method": "nibble", "payload": 20000, "frag": 465, "N": 44, "loss": 0.1, "e": 4, "ret": 8942, "instr": 206398, "loads": 65696, "stores": 14611, "blocks": 4519}
+{"target": "m4", "kernel": "final_solve", "method": "nibble", "payload": 20000, "frag": 465, "N": 44, "loss": 0.1, "e": 4, "ret": 22177, "instr": 118551, "loads": 26764, "stores": 6614, "blocks": 5552}
+{"target": "m4", "kernel": "encode_repair_part", "method": "bitwise", "payload": 20000, "frag": 465, "N": 44, "ret": 29044, "instr": 1809265, "loads": 20915, "stores": 10571, "blocks": 171687}
+{"target": "m4", "kernel": "row_update", "method": "bitwise", "payload": 20000, "frag": 465, "N": 44, "loss": 0.1, "e": 4, "ret": 8942, "instr": 1645033, "loads": 19016, "stores": 9611, "blocks": 156104}
+{"target": "m4", "kernel": "final_solve", "method": "bitwise", "payload": 20000, "frag": 465, "N": 44, "loss": 0.1, "e": 4, "ret": 22177, "instr": 693587, "loads": 8092, "stores": 4614, "blocks": 66148}
+{"target": "m4", "kernel": "row_update", "method": "tables", "payload": 20000, "frag": 465, "N": 44, "loss": 0.3, "e": 13, "ret": 33476, "instr": 73971, "loads": 30998, "stores": 7390, "blocks": 11184}
+{"target": "m4", "kernel": "final_solve", "method": "tables", "payload": 20000, "frag": 465, "N": 44, "loss": 0.3, "e": 13, "ret": 62494, "instr": 434350, "loads": 177150, "stores": 42779, "blocks": 66503}
+{"target": "m4", "kernel": "row_update", "method": "nibble", "payload": 20000, "frag": 465, "N": 44, "loss": 0.3, "e": 13, "ret": 33476, "instr": 160955, "loads": 50918, "stores": 11326, "blocks": 3599}
+{"target": "m4", "kernel": "final_solve", "method": "nibble", "payload": 20000, "frag": 465, "N": 44, "loss": 0.3, "e": 13, "ret": 62494, "instr": 1119793, "loads": 281904, "stores": 64268, "blocks": 44834}
+{"target": "m4", "kernel": "row_update", "method": "bitwise", "payload": 20000, "frag": 465, "N": 44, "loss": 0.3, "e": 13, "ret": 33476, "instr": 1275464, "loads": 14741, "stores": 7451, "blocks": 121038}
+{"target": "m4", "kernel": "final_solve", "method": "bitwise", "payload": 20000, "frag": 465, "N": 44, "loss": 0.3, "e": 13, "ret": 62494, "instr": 7193718, "loads": 84681, "stores": 43143, "blocks": 684889}
+{"target": "m4", "kernel": "lt_mixed_part", "payload": 20000, "frag": 1150, "N": 18, "parts": 20, "ret": 99, "instr": 13258.8, "loads": 3139.2, "stores": 2038.15, "blocks": 747.25}
+{"target": "m4", "kernel": "encode_repair_part", "method": "tables", "payload": 20000, "frag": 1150, "N": 18, "ret": 53035, "instr": 104507, "loads": 44158, "stores": 10452, "blocks": 15731}
+{"target": "m4", "kernel": "row_update", "method": "tables", "payload": 20000, "frag": 1150, "N": 18, "loss": 0.1, "e": 2, "ret": 10460, "instr": 92908, "loads": 39255, "stores": 9292, "blocks": 13983}
+{"target": "m4", "kernel": "final_solve", "method": "tables", "payload": 20000, "frag": 1150, "N": 18, "loss": 0.1, "e": 2, "ret": 629, "instr": 26057, "loads": 10042, "stores": 3224, "blocks": 3926}
+{"target": "m4", "kernel": "encode_repair_part", "method": "nibble", "payload": 20000, "frag": 1150, "N": 18, "ret": 53035, "instr": 213655, "loads": 72699, "stores": 14267, "blocks": 3842}
+{"target": "m4", "kernel": "row_update", "method": "nibble", "payload": 20000, "frag": 1150, "N": 18, "loss": 0.1, "e": 2, "ret": 10460, "instr": 190228, "loads": 64624, "stores": 12683, "blocks": 3445}
+{"target": "m4", "kernel": "final_solve", "method": "nibble", "payload": 20000, "frag": 1150, "N": 18, "loss": 0.1, "e": 2, "ret": 629, "instr": 60958, "loads": 16308, "stores": 4076, "blocks": 2313}
+{"target": "m4", "kernel": "encode_repair_part", "method": "bitwise", "payload": 20000, "frag": 1150, "N": 18, "ret": 53035, "instr": 1816373, "loads": 20877, "stores": 10487, "blocks": 172168}
+{"target": "m4", "kernel": "row_update", "method": "bitwise", "payload": 20000, "frag": 1150, "N": 18, "loss": 0.1, "e": 2, "ret": 10460, "instr": 1615129, "loads": 18560, "stores": 9323, "blocks": 153092}
+{"target": "m4", "kernel": "final_solve", "method": "bitwise", "payload": 20000, "frag": 1150, "N": 18, "loss": 0.1, "e": 2, "ret": 629, "instr": 418066, "loads": 4792, "stores": 3236, "blocks": 39805}
+{"target": "m4", "kernel": "row_update", "method": "tables", "payload": 20000, "frag": 1150, "N": 18, "loss": 0.3, "e": 5, "ret": 23694, "instr": 75503, "loads": 31897, "stores": 7552, "blocks": 11363}
+{"target": "m4", "kernel": "final_solve", "method": "tables", "payload": 20000, "frag": 1150, "N": 18, "loss": 0.3, "e": 5, "ret": 52879, "instr": 154243, "loads": 62582, "stores": 16742, "blocks": 23313}
+{"target": "m4", "kernel": "row_update", "method": "nibble", "payload": 20000, "frag": 1150, "N": 18, "loss": 0.3, "e": 5, "ret": 23694, "instr": 155661, "loads": 52510, "stores": 10307, "blocks": 2905}
+{"target": "m4", "kernel": "final_solve", "method": "nibble", "payload": 20000, "frag": 1150, "N": 18, "loss": 0.3, "e": 5, "ret": 52879, "instr": 345825, "loads": 101677, "stores": 22052, "blocks": 10578}
+{"target": "m4", "kernel": "row_update", "method": "bitwise", "payload": 20000, "frag": 1150, "N": 18, "loss": 0.3, "e": 5, "ret": 23694, "instr": 1312973, "loads": 15083, "stores": 7577, "blocks": 124455}
+{"target": "m4", "kernel": "final_solve", "method": "bitwise", "payload": 20000, "frag": 1150, "N": 18, "loss": 0.3, "e": 5, "ret": 52879, "instr": 2571370, "loads": 29702, "stores": 16802, "blocks": 244323}
+{"target": "m4", "kernel": "lt_mixed_part", "payload": 70000, "frag": 30, "N": 2334, "parts": 20, "ret": 3418, "instr": 461230.95, "loads": 122450.3, "stores": 120677.5, "blocks": 46150.9}
+{"target": "m4", "kernel": "encode_repair_part", "method": "tables", "payload": 70000, "frag": 30, "N": 2334, "ret": 47058, "instr": 470381, "loads": 169228, "stores": 46692, "blocks": 78197}
+{"target": "m4", "kernel": "row_update", "method": "tables", "payload": 70000, "frag": 30, "N": 2334, "loss": 0.1, "e": 233, "ret": 18995, "instr": 423435, "loads": 152337, "stores": 42032, "blocks": 70391}
+{"target": "m4", "kernel": "final_solve", "method": "tables", "payload": 70000, "frag": 30, "N": 2334, "loss": 0.1, "e": 233, "ret": 53358, "instr": 19090720, "loads": 6531235, "stores": 1144518, "blocks": 3315365}
+{"target": "m4", "kernel": "encode_repair_part", "method": "nibble", "payload": 70000, "frag": 30, "N": 2334, "ret": 47058, "instr": 2253357, "loads": 275427, "stores": 214739, "blocks": 140910}
+{"target": "m4", "kernel": "row_update", "method": "nibble", "payload": 70000, "frag": 30, "N": 2334, "loss": 0.1, "e": 233, "ret": 18995, "instr": 2043989, "loads": 247934, "stores": 193303, "blocks": 128261}
+{"target": "m4", "kernel": "final_solve", "method": "nibble", "payload": 70000, "frag": 30, "N": 2334, "loss": 0.1, "e": 233, "ret": 53358, "instr": 122747357, "loads": 7740971, "stores": 5053792, "blocks": 10510091}
+{"target": "m4", "kernel": "encode_repair_part", "method": "bitwise", "payload": 70000, "frag": 30, "N": 2334, "ret": 47058, "instr": 7237879, "loads": 91041, "stores": 51359, "blocks": 705656}
+{"target": "m4", "kernel": "row_update", "method": "bitwise", "payload": 70000, "frag": 30, "N": 2334, "loss": 0.1, "e": 233, "ret": 18995, "instr": 6531043, "loads": 81955, "stores": 46233, "blocks": 636641}
+{"target": "m4", "kernel": "final_solve", "method": "bitwise", "payload": 70000, "frag": 30, "N": 2334, "loss": 0.1, "e": 233, "ret": 53358, "instr": 238347278, "loads": 3452140, "stores": 1253562, "blocks": 23615176}
+{"target": "m4", "kernel": "row_update", "method": "tables", "payload": 70000, "frag": 30, "N": 2334, "loss": 0.3, "e": 700, "ret": 46931, "instr": 329334, "loads": 118479, "stores": 32692, "blocks": 54747}
+{"target": "m4", "kernel": "final_solve", "method": "tables", "payload": 70000, "frag": 30, "N": 2334, "loss": 0.3, "e": 700, "ret": 64786, "instr": 172186099, "loads": 58932312, "stores": 10303322, "blocks": 29903308}
+{"target": "m4", "kernel": "row_update", "method": "nibble", "payload": 70000, "frag": 30, "N": 2334, "loss": 0.3, "e": 700, "ret": 46931, "instr": 1593818, "loads": 192828, "stores": 150339, "blocks": 100138}
+{"target": "m4", "kernel": "final_solve", "method": "nibble", "payload": 70000, "frag": 30, "N": 2334, "loss": 0.3, "e": 700, "ret": 64786, "instr": 1111310941, "loads": 69841112, "stores": 45584722, "blocks": 95120330}
+{"target": "m4", "kernel": "row_update", "method": "bitwise", "payload": 70000, "frag": 30, "N": 2334, "loss": 0.3, "e": 700, "ret": 46931, "instr": 5084042, "loads": 63742, "stores": 35959, "blocks": 495566}
+{"target": "m4", "kernel": "final_solve", "method": "bitwise", "payload": 70000, "frag": 30, "N": 2334, "loss": 0.3, "e": 700, "ret": 64786, "instr": 2156464841, "loads": 31131112, "stores": 11284722, "blocks": 213565230}
+{"target": "m4", "kernel": "lt_mixed_part", "payload": 70000, "frag": 68, "N": 1030, "parts": 20, "ret": 2689, "instr": 208503.55, "loads": 50692.45, "stores": 47718.45, "blocks": 20568.15}
+{"target": "m4", "kernel": "encode_repair_part", "method": "tables", "payload": 70000, "frag": 68, "N": 1030, "ret": 25553, "instr": 405385, "loads": 158118, "stores": 40182, "blocks": 64383}
+{"target": "m4", "kernel": "row_update", "method": "tables", "payload": 70000, "frag": 68, "N": 1030, "loss": 0.1, "e": 103, "ret": 7952, "instr": 364857, "loads": 142308, "stores": 36165, "blocks": 57946}
+{"target": "m4", "kernel": "final_solve", "method": "tables", "payload": 70000, "frag": 68, "N": 1030, "loss": 0.1, "e": 103, "ret": 7443, "instr": 5776132, "loads": 2136438, "stores": 427884, "blocks": 956981}
+{"target": "m4", "kernel": "encode_repair_part", "method": "nibble", "payload": 70000, "frag": 68, "N": 1030, "ret": 25553, "instr": 1360074, "loads": 257515, "stores": 119491, "blocks": 65293}
+{"target": "m4", "kernel": "row_update", "method": "nibble", "payload": 70000, "frag": 68, "N": 1030, "loss": 0.1, "e": 103, "ret": 7952, "instr": 1225065, "loads": 231766, "stores": 107543, "blocks": 58855}
+{"target": "m4", "kernel": "final_solve", "method": "nibble", "payload": 70000, "frag": 68, "N": 1030, "loss": 0.1, "e": 103, "ret": 7443, "instr": 27713231, "loads": 2914294, "stores": 1244983, "blocks": 2084291}
+{"target": "m4", "kernel": "encode_repair_part", "method": "bitwise", "payload": 70000, "frag": 68, "N": 1030, "ret": 25553, "instr": 6593665, "loads": 79325, "stores": 42241, "blocks": 632744}
+{"target": "m4", "kernel": "row_update", "method": "bitwise", "payload": 70000, "frag": 68, "N": 1030, "loss": 0.1, "e": 103, "ret": 7952, "instr": 5935397, "loads": 71395, "stores": 38018, "blocks": 569570}
+{"target": "m4", "kernel": "final_solve", "method": "bitwise", "payload": 70000, "frag": 68, "N": 1030, "loss": 0.1, "e": 103, "ret": 7443, "instr": 81462751, "loads": 1078937, "stores": 449308, "blocks": 7914812}
+{"target": "m4", "kernel": "row_update", "method": "tables", "payload": 70000, "frag": 68, "N": 1030, "loss": 0.3, "e": 309, "ret": 18284, "instr": 283797, "loads": 110688, "stores": 28131, "blocks": 45070}
+{"target": "m4", "kernel": "final_solve", "method": "tables", "payload": 70000, "frag": 68, "N": 1030, "loss": 0.3, "e": 309, "ret": 32366, "instr": 51909626, "loads": 19219503, "stores": 3829768, "blocks": 8599787}
+{"target": "m4", "kernel": "row_update", "method": "nibble", "payload": 70000, "frag": 68, "N": 1030, "loss": 0.3, "e": 309, "ret": 18284, "instr": 954088, "loads": 180266, "stores": 83647, "blocks": 45898}
+{"target": "m4", "kernel": "final_solve", "method": "nibble", "payload": 70000, "frag": 68, "N": 1030, "loss": 0.3, "e": 309, "ret": 32366, "instr": 247837253, "loads": 26215881, "stores": 11182423, "blocks": 18591384}
+{"target": "m4", "kernel": "row_update", "method": "bitwise", "payload": 70000, "frag": 68, "N": 1030, "loss": 0.3, "e": 309, "ret": 18284, "instr": 4618144, "loads": 55533, "stores": 29572, "blocks": 443163}
+{"target": "m4", "kernel": "final_solve", "method": "bitwise", "payload": 70000, "frag": 68, "N": 1030, "loss": 0.3, "e": 309, "ret": 32366, "instr": 732381698, "loads": 9697668, "stores": 4021348, "blocks": 71138688}
+{"target": "m4", "kernel": "lt_mixed_part", "payload": 70000, "frag": 138, "N": 508, "parts": 20, "ret": 1451, "instr": 80723.45, "loads": 17864.7, "stores": 15065.45, "blocks": 7505.75}
+{"target": "m4", "kernel": "encode_repair_part", "method": "tables", "payload": 70000, "frag": 138, "N": 508, "ret": 464, "instr": 377779, "loads": 153684, "stores": 37604, "blocks": 58173}
+{"target": "m4", "kernel": "row_update", "method": "tables", "payload": 70000, "frag": 138, "N": 508, "loss": 0.1, "e": 51, "ret": 7238, "instr": 339863, "loads": 138257, "stores": 33830, "blocks": 52334}
+{"target": "m4", "kernel": "final_solve", "method": "tables", "payload": 70000, "frag": 138, "N": 508, "loss": 0.1, "e": 51, "ret": 26569, "instr": 2332634, "loads": 911637, "stores": 198106, "blocks": 370880}
+{"target": "m4", "kernel": "encode_repair_part", "method": "nibble", "payload": 70000, "frag": 138, "N": 508, "ret": 464, "instr": 1005393, "loads": 250967, "stores": 81291, "blocks": 35111}
+{"target": "m4", "kernel": "row_update", "method": "nibble", "payload": 70000, "frag": 138, "N": 508, "loss": 0.1, "e": 51, "ret": 7238, "instr": 905271, "loads": 225774, "stores": 73131, "blocks": 31663}
+{"target": "m4", "kernel": "final_solve", "method": "nibble", "payload": 70000, "frag": 138, "N": 508, "loss": 0.1, "e": 51, "ret": 26569, "instr": 8601491, "loads": 1349625, "stores": 421894, "blocks": 535542}
+{"target": "m4", "kernel": "encode_repair_part", "method": "bitwise", "payload": 70000, "frag": 138, "N": 508, "ret": 464, "instr": 6341616, "loads": 74691, "stores": 38619, "blocks": 604504}
+{"target": "m4", "kernel": "row_update", "method": "bitwise", "payload": 70000, "frag": 138, "N": 508, "loss": 0.1, "e": 51, "ret": 7238, "instr": 5705809, "loads": 67195, "stores": 34743, "blocks": 543896}
+{"target": "m4", "kernel": "final_solve", "method": "bitwise", "payload": 70000, "frag": 138, "N": 508, "loss": 0.1, "e": 51, "ret": 26569, "instr": 35841203, "loads": 447078, "stores": 203410, "blocks": 3443409}
+{"target": "m4", "kernel": "row_update", "method": "tables", "payload": 70000, "frag": 138, "N": 508, "loss": 0.3, "e": 152, "ret": 23793, "instr": 264770, "loads": 107705, "stores": 26356, "blocks": 40769}
+{"target": "m4", "kernel": "final_solve", "method": "tables", "payload": 70000, "frag": 138, "N": 508, "loss": 0.3, "e": 152, "ret": 6010, "instr": 20667691, "loads": 8094164, "stores": 1741790, "blocks": 3285792}
+{"target": "m4", "kernel": "row_update", "method": "nibble", "payload": 70000, "frag": 138, "N": 508, "loss": 0.3, "e": 152, "ret": 23793, "instr": 706468, "loads": 175880, "stores": 56971, "blocks": 24787}
+{"target": "m4", "kernel": "final_solve", "method": "nibble", "payload": 70000, "frag": 138, "N": 508, "loss": 0.3, "e": 152, "ret": 6010, "instr": 74962677, "loads": 11982780, "stores": 3729038, "blocks": 4613662}
+{"target": "m4", "kernel": "row_update", "method": "bitwise", "payload": 70000, "frag": 138, "N": 508, "loss": 0.3, "e": 152, "ret": 23793, "instr": 4446241, "loads": 52348, "stores": 27067, "blocks": 423830}
+{"target": "m4", "kernel": "final_solve", "method": "bitwise", "payload": 70000, "frag": 138, "N": 508, "loss": 0.3, "e": 152, "ret": 6010, "instr": 317347197, "loads": 3965692, "stores": 1788302, "blocks": 30481782}
+{"target": "m4", "kernel": "lt_mixed_part", "payload": 70000, "frag": 465, "N": 151, "parts": 20, "ret": 662, "instr": 40948.05, "loads": 9542.4, "stores": 6188.9, "blocks": 2944.95}
+{"target": "m4", "kernel": "encode_repair_part", "method": "tables", "payload": 70000, "frag": 465, "N": 151, "ret": 19426, "instr": 359988, "loads": 150937, "stores": 35950, "blocks": 54444}
+{"target": "m4", "kernel": "row_update", "method": "tables", "payload": 70000, "frag": 465, "N": 151, "loss": 0.1, "e": 15, "ret": 35775, "instr": 324240, "loads": 135947, "stores": 32380, "blocks": 49035}
+{"target": "m4", "kernel": "final_solve", "method": "tables", "payload": 70000, "frag": 465, "N": 151, "loss": 0.1, "e": 15, "ret": 39338, "instr": 577088, "loads": 235827, "stores": 56527, "blocks": 88373}
+{"target": "m4", "kernel": "encode_repair_part", "method": "nibble", "payload": 70000, "frag": 465, "N": 151, "ret": 19426, "instr": 769941, "loads": 247957, "stores": 55126, "blocks": 16138}
+{"target": "m4", "kernel": "row_update", "method": "nibble", "payload": 70000, "frag": 465, "N": 151, "loss": 0.1, "e": 15, "ret": 35775, "instr": 695182, "loads": 223328, "stores": 49651, "blocks": 14695}
+{"target": "m4", "kernel": "final_solve", "method": "nibble", "payload": 70000, "frag": 465, "N": 151, "loss": 0.1, "e": 15, "ret": 39338, "instr": 1492399, "loads": 375267, "stores": 85132, "blocks": 59677}
+{"target": "m4", "kernel": "encode_repair_part", "method": "bitwise", "payload": 70000, "frag": 465, "N": 151, "ret": 19426, "instr": 6194052, "loads": 71740, "stores": 36251, "blocks": 587759}
+{"target": "m4", "kernel": "row_update", "method": "bitwise", "payload": 70000, "frag": 465, "N": 151, "loss": 0.1, "e": 15, "ret": 35775, "instr": 5580623, "loads": 64616, "stores": 32651, "blocks": 529546}
+{"target": "m4", "kernel": "final_solve", "method": "bitwise", "payload": 70000, "frag": 465, "N": 151, "loss": 0.1, "e": 15, "ret": 39338, "instr": 9550339, "loads": 112692, "stores": 57007, "blocks": 909217}
+{"target": "m4", "kernel": "row_update", "method": "tables", "payload": 70000, "frag": 465, "N": 151, "loss": 0.3, "e": 45, "ret": 30827, "instr": 252734, "loads": 105961, "stores": 25240, "blocks": 38221}
+{"target": "m4", "kernel": "final_solve", "method": "tables", "payload": 70000, "frag": 465, "N": 151, "loss": 0.3, "e": 45, "ret": 32765, "instr": 5151158, "loads": 2121222, "stores": 492187, "blocks": 788903}
+{"target": "m4", "kernel": "row_update", "method": "nibble", "payload": 70000, "frag": 465, "N": 151, "loss": 0.3, "e": 45, "ret": 30827, "instr": 543055, "loads": 174068, "stores": 38701, "blocks": 11573}
+{"target": "m4", "kernel": "final_solve", "method": "nibble", "payload": 70000, "frag": 465, "N": 151, "loss": 0.3, "e": 45, "ret": 32765, "instr": 12965071, "loads": 3375552, "stores": 749452, "blocks": 489604}
+{"target": "m4", "kernel": "row_update", "method": "bitwise", "payload": 70000, "frag": 465, "N": 151, "loss": 0.3, "e": 45, "ret": 30827, "instr": 4350628, "loads": 50366, "stores": 25451, "blocks": 412836}
+{"target": "m4", "kernel": "final_solve", "method": "bitwise", "payload": 70000, "frag": 465, "N": 151, "loss": 0.3, "e": 45, "ret": 32765, "instr": 85608796, "loads": 1012377, "stores": 496327, "blocks": 8146579}
+{"target": "m4", "kernel": "lt_mixed_part", "payload": 70000, "frag": 1150, "N": 61, "parts": 20, "ret": 308, "instr": 33671.6, "loads": 8912.8, "stores": 5444.9, "blocks": 1999.3}
+{"target": "m4", "kernel": "encode_repair_part", "method": "tables", "payload": 70000, "frag": 1150, "N": 61, "ret": 26976, "instr": 353972, "loads": 149616, "stores": 35392, "blocks": 53291}
+{"target": "m4", "kernel": "row_update", "method": "tables", "payload": 70000, "frag": 1150, "N": 61, "loss": 0.1, "e": 6, "ret": 52706, "instr": 319165, "loads": 134901, "stores": 31912, "blocks": 48051}
+{"target": "m4", "kernel": "final_solve", "method": "tables", "payload": 70000, "frag": 1150, "N": 61, "loss": 0.1, "e": 6, "ret": 30213, "instr": 220833, "loads": 90114, "stores": 23572, "blocks": 33398}
+{"target": "m4", "kernel": "encode_repair_part", "method": "nibble", "payload": 70000, "frag": 1150, "N": 61, "ret": 26976, "instr": 715422, "loads": 246333, "stores": 48323, "blocks": 12157}
+{"target": "m4", "kernel": "row_update", "method": "nibble", "payload": 70000, "frag": 1150, "N": 61, "loss": 0.1, "e": 6, "ret": 52706, "instr": 645381, "loads": 222106, "stores": 43571, "blocks": 10993}
+{"target": "m4", "kernel": "final_solve", "method": "nibble", "payload": 70000, "frag": 1150, "N": 61, "loss": 0.1, "e": 6, "ret": 30213, "instr": 497116, "loads": 146400, "stores": 31216, "blocks": 15061}
+{"target": "m4", "kernel": "encode_repair_part", "method": "bitwise", "payload": 70000, "frag": 1150, "N": 61, "ret": 26976, "instr": 6139770, "loads": 70714, "stores": 35513, "blocks": 581951}
+{"target": "m4", "kernel": "row_update", "method": "bitwise", "payload": 70000, "frag": 1150, "N": 61, "loss": 0.1, "e": 6, "ret": 52706, "instr": 5536234, "loads": 63761, "stores": 32021, "blocks": 524746}
+{"target": "m4", "kernel": "final_solve", "method": "bitwise", "payload": 70000, "frag": 1150, "N": 61, "loss": 0.1, "e": 6, "ret": 30213, "instr": 3688186, "loads": 42756, "stores": 23656, "blocks": 350407}
+{"target": "m4", "kernel": "row_update", "method": "tables", "payload": 70000, "frag": 1150, "N": 61, "loss": 0.3, "e": 18, "ret": 41875, "instr": 249547, "loads": 105471, "stores": 24952, "blocks": 37569}
+{"target": "m4", "kernel": "final_solve", "method": "tables", "payload": 70000, "frag": 1150, "N": 61, "loss": 0.3, "e": 18, "ret": 26794, "instr": 1947771, "loads": 810372, "stores": 196168, "blocks": 294794}
+{"target": "m4", "kernel": "row_update", "method": "nibble", "payload": 70000, "frag": 1150, "N": 61, "loss": 0.3, "e": 18, "ret": 41875, "instr": 505638, "loads": 173650, "stores": 34067, "blocks": 8698}
+{"target": "m4", "kernel": "final_solve", "method": "nibble", "payload": 70000, "frag": 1150, "N": 61, "loss": 0.3, "e": 18, "ret": 26794, "instr": 4262441, "loads": 1316676, "stores": 264892, "blocks": 113046}
+{"target": "m4", "kernel": "row_update", "method": "bitwise", "payload": 70000, "frag": 1150, "N": 61, "loss": 0.3, "e": 18, "ret": 41875, "instr": 4329325, "loads": 49853, "stores": 25037, "blocks": 410353}
+{"target": "m4", "kernel": "final_solve", "method": "bitwise", "payload": 70000, "frag": 1150, "N": 61, "loss": 0.3, "e": 18, "ret": 26794, "instr": 33041669, "loads": 383880, "stores": 196852, "blocks": 3136578}
