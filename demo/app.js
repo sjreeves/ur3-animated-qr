@@ -302,7 +302,8 @@
     const run = {
       when: new Date().toLocaleTimeString(), format: fmtName(), seqLen: p[0], fragment: p[3], bytes: ok ? d.result.length : 0,
       ok, sha: ok ? U.toHex(U.sha256(d.result)).slice(0, 16) : '', seconds: +((now - R.firstAt) / 1000).toFixed(2),
-      framesShown: span, perFrameNeeded: +(span / p[0]).toFixed(3), parts: R.distinct.size, scans: R.attempts,
+      framesShown: span, perFrameNeeded: +(span / p[0]).toFixed(3),
+      periodMs: span > 1 ? Math.round((now - R.firstAt) / (span - 1)) : '', parts: R.distinct.size, scans: R.attempts,
       readMs: R.attempts ? +(R.decodeMs / R.attempts).toFixed(1) : 0, reader: R.reader ? R.reader.name : '', camera: R.camLabel || '',
     };
     R.runs.unshift(run);
@@ -313,10 +314,11 @@
     recvFacts();
     $('r-result').innerHTML = '<div class="result' + (ok ? '' : ' bad') + '"><b>' + (ok ? 'Message received' : 'Failed: ' + esc(d.error)) + '</b><br>' +
       (ok ? num(run.bytes) + '-byte UR body, checksum verified. SHA-256 of the UR body <span class="mono">' + run.sha + '</span>, which should match the sender.<br>' : '') +
-      num(run.seconds, 1) + ' s; ' + num(run.framesShown) + ' frames shown for ' + num(run.seqLen) + ' fragments (' + num(run.perFrameNeeded, 2) + ' per fragment).</div>';
+      num(run.seconds, 1) + ' s; ' + num(run.framesShown) + ' frames shown for ' + num(run.seqLen) + ' fragments (' + num(run.perFrameNeeded, 2) + ' per fragment)' +
+      (run.periodMs !== '' ? '; the sender showed a frame about every ' + num(run.periodMs) + ' ms' : '') + '.</div>';
     renderRuns();
   }
-  const RUN_COLS = [['when', 'Time'], ['format', 'Format'], ['seqLen', 'seqLen'], ['fragment', 'Fragment'], ['seconds', 'Seconds'], ['framesShown', 'Frames shown'], ['perFrameNeeded', 'Per fragment'], ['parts', 'Parts read'], ['scans', 'Scans'], ['readMs', 'Read ms'], ['reader', 'Reader'], ['camera', 'Camera'], ['ok', 'OK']];
+  const RUN_COLS = [['when', 'Time'], ['format', 'Format'], ['seqLen', 'seqLen'], ['fragment', 'Fragment'], ['seconds', 'Seconds'], ['framesShown', 'Frames shown'], ['perFrameNeeded', 'Per fragment'], ['periodMs', 'Sender ms per frame'], ['parts', 'Parts read'], ['scans', 'Scans'], ['readMs', 'Read ms'], ['reader', 'Reader'], ['camera', 'Camera'], ['ok', 'OK']];
   function renderRuns() {
     $('r-runs').innerHTML = '<thead><tr>' + RUN_COLS.map(c => '<th>' + c[1] + '</th>').join('') + '</tr></thead><tbody>' +
       (R.runs.length ? R.runs.map(r => '<tr>' + RUN_COLS.map(c => '<td>' + esc(typeof r[c[0]] === 'boolean' ? (r[c[0]] ? 'yes' : 'no') : r[c[0]]) + '</td>').join('') + '</tr>').join('')
