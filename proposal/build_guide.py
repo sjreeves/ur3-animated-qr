@@ -32,7 +32,7 @@ def extract(name):
 
 
 def reception_table():
-    rows = ["| How frames are read | Parts | Loop of fixed-rate parts | Version 2 LT stream | UR3 stream |",
+    rows = ["| How frames are read | Parts | Loop of fixed-rate parts (or BBQr) | Version 2 LT stream | UR3 stream |",
             "|---|---:|---:|---:|---:|"]
     for x in R:
         f = lambda k: "%.2f (%.2f)" % tuple(x[k])
@@ -41,7 +41,7 @@ def reception_table():
 
 
 def frame_rate_table():
-    rows = ["| Parts | Display speed | Loop of fixed-rate parts | Version 2 LT stream | UR3 stream |",
+    rows = ["| Parts | Display speed | Loop of fixed-rate parts (or BBQr) | Version 2 LT stream | UR3 stream |",
             "|---:|---:|---:|---:|---:|"]
     for x in F:
         f = lambda k: "%.2f (%.2f)" % tuple(x[k])
@@ -50,13 +50,13 @@ def frame_rate_table():
 
 
 def capacity_table():
-    rows = ["| QR version | Error correction | Byte mode, for reference (bytes) | Version 2 fragment, Bytewords (bytes) | UR3 fragment, Base32 (bytes) | Gain | Parts for 20 KB, version 2 / UR3 |",
-            "|---:|:---:|---:|---:|---:|---:|---:|"]
+    rows = ["| QR version | Error correction | Byte mode, for reference (bytes) | Version 2 fragment, Bytewords (bytes) | UR3 fragment, Base32 (bytes) | Gain | BBQr part, Base32 (bytes) | Parts for 20 KB, version 2 / UR3 / BBQr |",
+            "|---:|:---:|---:|---:|---:|---:|---:|---:|"]
     for x in C:
-        rows.append("| %d | %s | %s | %s | %s | %+.0f%% | %s / %s |" % (
+        rows.append("| %d | %s | %s | %s | %s | %+.0f%% | %s | %s / %s / %s |" % (
             x["version"], x["error"], format(x["byte_mode_bytes"], ","), format(x["v2_fragment"], ","),
-            format(x["ur3_fragment"], ","), 100 * (x["gain"] - 1),
-            format(x["frames_20kb"]["v2"], ","), format(x["frames_20kb"]["ur3"], ",")))
+            format(x["ur3_fragment"], ","), 100 * (x["gain"] - 1), format(x["bbqr_fragment"], ","),
+            format(x["frames_20kb"]["v2"], ","), format(x["frames_20kb"]["ur3"], ","), format(x["frames_20kb"]["bbqr"], ",")))
     return "\n".join(rows)
 
 

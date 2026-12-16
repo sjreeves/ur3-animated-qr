@@ -1,6 +1,7 @@
-"""Writes a fake-camera video (.y4m) of an animated UR stream, for Chromium's
---use-file-for-fake-video-capture. Usage: python3 gen_y4m.py <ur3|ur2> <out.y4m> [blank_share]"""
-import os, random, sys
+"""Writes a fake-camera video (.y4m) of an animated UR or BBQr stream, for Chromium's
+--use-file-for-fake-video-capture. Usage: python3 gen_y4m.py <ur3|ur2|bbqr|bbqrz> <out.y4m> [blank_share]
+bbqr is Base32 (encoding 2); bbqrz is zlib then Base32 (encoding Z), both built as BBQr's reference code builds them."""
+import base64, os, random, sys, zlib
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "proposal"))  # for ur_repair.py and ur3.py
 import segno
 import ur_repair as base, ur3
@@ -10,15 +11,29 @@ blank = float(sys.argv[3]) if len(sys.argv) > 3 else 0.25
 W, H, FRAMES_PER_PART = 640, 480, 4
 body = base.make_message(2000, "camera test")
 msg = base._head(2, len(body)) + body
-enc = ur3.Encoder("bytes", msg, 100) if fmt == "ur3" else base.Encoder("bytes", msg, 100)
-n = enc.seq_len
+if fmt.startswith("bbqr"):
+    data = msg
+    if fmt == "bbqrz":
+        z = zlib.compressobj(wbits=-10)
+        data = z.compress(data) + z.flush()
+    b32 = base64.b32encode(data).decode().rstrip("=")
+    per = 100 * 8 // 5                                     # 100 bytes per part, a multiple of 5
+    chunks = [b32[o:o + per] for o in range(0, len(b32), per)]
+    b36 = lambda v: "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"[v // 36] + "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"[v % 36]
+    parts = ["B$" + ("Z" if fmt == "bbqrz" else "2") + "B" + b36(len(chunks)) + b36(i) + c for i, c in enumerate(chunks)]
+    n = len(parts)
+    part_text = lambda k: parts[(k - 1) % n]               # BBQr is shown as a loop
+else:
+    enc = ur3.Encoder("bytes", msg, 100) if fmt == "ur3" else base.Encoder("bytes", msg, 100)
+    n = enc.seq_len
+    part_text = lambda k: enc.part(k) if fmt == "ur3" else enc.data_or_mixed_part(k)
 rng = random.Random(3)
 with open(out, "wb") as f:
     f.write(b"YUV4MPEG2 W%d H%d F30:1 Ip A1:1 C420jpeg\n" % (W, H))
     for k in range(1, 4 * n + 1):
         y = bytearray([235]) * (W * H)
         if rng.random() >= blank:
-            text = (enc.part(k) if fmt == "ur3" else enc.data_or_mixed_part(k)).upper()
+            text = part_text(k).upper()
             q = segno.make(text, error="l", mode="alphanumeric", boost_error=False, micro=False)
             rows = list(q.matrix_iter(scale=1, border=4))
             m = min(W, H) * 9 // 10 // len(rows)

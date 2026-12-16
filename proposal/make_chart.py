@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 D = json.load(open("chart_data.json"))
 rows = D["rows"]
 x = [r["speed"] for r in rows]
-series = [("loop", "Loop (fixed parts repeat)", "#c8642f"), ("lt", "UR2 fountain", "#4b57e0"), ("repair", "UR3 repair frames", "#00968c")]
+series = [("loop", "Loop (UR2 parts or BBQr)", "#c8642f"), ("lt", "UR2 fountain", "#4b57e0"), ("repair", "UR3 repair frames", "#00968c")]
 INK, DIM, GRID = "#1b1f2a", "#5b6170", "#e6e8ee"
 
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 15})

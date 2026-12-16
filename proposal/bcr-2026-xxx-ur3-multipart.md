@@ -67,9 +67,9 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "S
 
 The MUR guide explains why a repeating loop of fixed-rate parts stalls: a missed part comes back only one full pass later. With many parts, the last part missed in each pass sets the wait. LT mixed parts fix most of that, but an LT decoder can use a mixed part only once all but one of its fragments are known, and a mixed part whose fragments are already known is wasted. The decoder therefore needs more than `seqLen` parts, and how many more depends on luck and on the read rate.
 
-The table below counts frames shown per frame needed, where 1.00 is one perfect pass; a reader that samples every second frame cannot do better than 2.00. Each cell is the mean over the trials, with the 95th percentile (the slowest run in 20) in parentheses. The LT column uses the BCR-2024-001 fragment chooser and peeling decoder exactly. The UR3 column is exact for any MDS code: the decoder finishes at the `seqLen`th distinct part it reads. The simulator is `reception_sim.py`.
+The table below counts frames shown per frame needed, where 1.00 is one perfect pass; a reader that samples every second frame cannot do better than 2.00. Each cell is the mean over the trials, with the 95th percentile (the slowest run in 20) in parentheses. The LT column uses the BCR-2024-001 fragment chooser and peeling decoder exactly. The UR3 column is exact for any MDS code: the decoder finishes at the `seqLen`th distinct part it reads. BBQr, Coinkite's animated format, has only fixed parts, so every BBQr sender loops them and the loop column applies to it unchanged. The simulator is `reception_sim.py`.
 
-| How frames are read | Parts | Loop of fixed-rate parts | Version 2 LT stream | UR3 stream |
+| How frames are read | Parts | Loop of fixed-rate parts (or BBQr) | Version 2 LT stream | UR3 stream |
 |---|---:|---:|---:|---:|
 | 90% read | 10 | 1.51 (2.50) | 1.29 (2.00) | 1.12 (1.30) |
 | 90% read | 100 | 2.46 (3.56) | 1.27 (1.41) | 1.11 (1.17) |
@@ -107,7 +107,7 @@ A phone camera captures 30 frames a second or more, so when a phone reads, these
 
 The table below times a transfer against the reader's decoding speed. The reader makes one attempt per decode period, with 10% timing jitter, and succeeds 90% of the time. It arrives at a random moment in the first ten decode periods, because animations start before the camera is in place. "Display speed" is frames shown per decode period. Time runs from the reader's arrival, in decode periods per fragment, so 1.00 means one attempt per fragment. Each cell is the mean, with the 95th percentile in parentheses. The simulator is `frame_rate_sim.py`.
 
-| Parts | Display speed | Loop of fixed-rate parts | Version 2 LT stream | UR3 stream |
+| Parts | Display speed | Loop of fixed-rate parts (or BBQr) | Version 2 LT stream | UR3 stream |
 |---:|---:|---:|---:|---:|
 | 100 | 0.5x | 2.95 (3.92) | 2.20 (2.46) | 2.01 (2.06) |
 | 100 | 1.0x | 2.61 (3.73) | 1.34 (1.55) | 1.14 (1.21) |
@@ -126,20 +126,20 @@ The practical ceiling then becomes the camera. If the screen changes while a cam
 
 ### Capacity
 
-URs use the alphanumeric mode of QR codes, which has 45 characters and packs two of them into 11 bits. Bytewords (minimal style) spends two letters on every byte; Base32 spends eight characters on every five bytes. The table below gives, for common QR versions at error-correction levels L and M, the largest fragment whose whole part fits in one code, upper case, in alphanumeric mode, with the headers of a large message (`crypto-psbt`, part 1,234 of 2,000, a 60,000-byte message). Byte mode, which URs do not use, is shown for reference. The measurement is `capacity.py`, using the segno QR encoder.
+URs use the alphanumeric mode of QR codes, which has 45 characters and packs two of them into 11 bits. Bytewords (minimal style) spends two letters on every byte; Base32 spends eight characters on every five bytes. The table below gives, for common QR versions at error-correction levels L and M, the largest fragment whose whole part fits in one code, upper case, in alphanumeric mode, with the headers of a large message (`crypto-psbt`, part 1,234 of 2,000, a 60,000-byte message). Byte mode, which URs do not use, is shown for reference. So is a BBQr part in its Base32 encoding: its 8-character header is shorter than a UR3 header, and every part but the last carries a whole number of 5-byte groups. The measurement is `capacity.py`, using the segno QR encoder.
 
-| QR version | Error correction | Byte mode, for reference (bytes) | Version 2 fragment, Bytewords (bytes) | UR3 fragment, Base32 (bytes) | Gain | Parts for 20 KB, version 2 / UR3 |
-|---:|:---:|---:|---:|---:|---:|---:|
-| 6 | L | 134 | 64 | 82 | +28% | 313 / 244 |
-| 6 | M | 106 | 43 | 58 | +35% | 466 / 345 |
-| 10 | L | 271 | 164 | 208 | +27% | 122 / 97 |
-| 10 | M | 213 | 122 | 156 | +28% | 164 / 129 |
-| 15 | L | 520 | 344 | 434 | +26% | 59 / 47 |
-| 15 | M | 412 | 265 | 334 | +26% | 76 / 60 |
-| 20 | L | 858 | 590 | 740 | +25% | 34 / 28 |
-| 20 | M | 666 | 450 | 566 | +26% | 45 / 36 |
-| 25 | L | 1,273 | 892 | 1,118 | +25% | 23 / 18 |
-| 25 | M | 997 | 691 | 866 | +25% | 29 / 24 |
+| QR version | Error correction | Byte mode, for reference (bytes) | Version 2 fragment, Bytewords (bytes) | UR3 fragment, Base32 (bytes) | Gain | BBQr part, Base32 (bytes) | Parts for 20 KB, version 2 / UR3 / BBQr |
+|---:|:---:|---:|---:|---:|---:|---:|---:|
+| 6 | L | 134 | 64 | 82 | +28% | 115 | 313 / 244 / 174 |
+| 6 | M | 106 | 43 | 58 | +35% | 90 | 466 / 345 / 223 |
+| 10 | L | 271 | 164 | 208 | +27% | 240 | 122 / 97 / 84 |
+| 10 | M | 213 | 122 | 156 | +28% | 185 | 164 / 129 / 109 |
+| 15 | L | 520 | 344 | 434 | +26% | 465 | 59 / 47 / 44 |
+| 15 | M | 412 | 265 | 334 | +26% | 370 | 76 / 60 / 55 |
+| 20 | L | 858 | 590 | 740 | +25% | 775 | 34 / 28 / 26 |
+| 20 | M | 666 | 450 | 566 | +26% | 600 | 45 / 36 / 34 |
+| 25 | L | 1,273 | 892 | 1,118 | +25% | 1,150 | 23 / 18 / 18 |
+| 25 | M | 997 | 691 | 866 | +25% | 900 | 29 / 24 / 23 |
 
 The gain multiplies the gains above. For a 20 KB message in version 10 QR codes at level L, read from the start, and using the 100-part means above: at a 90% read rate a version 2 LT stream needs about 155 frames and a UR3 stream about 108, 31% fewer; at 70%, about 229 against 139, 40% fewer.
 
@@ -149,9 +149,9 @@ Every format pays the same to turn a part into a QR image, once per frame, and t
 
 | | Loop of fixed-rate parts | Version 2 LT stream | UR3 stream |
 |---|---|---|---|
-| Sender, each part | Copy one fragment | Fixed-rate part: copy one fragment. Mixed part: run the fragment chooser (a SHA-256 and about one random-number step per fragment chosen), then XOR `N / H_N` fragments on average, which reads about `M / H_N` bytes: 12% to 20% of the message for 2,334 to 100 fragments | Data part: copy one fragment. Repair part: `N` coefficients and `N × L / 2` multiply-adds over GF(2^16), reading every byte of the message once |
+| Sender, each part | Copy one fragment (BBQr: the same, already in Base32) | Fixed-rate part: copy one fragment. Mixed part: run the fragment chooser (a SHA-256 and about one random-number step per fragment chosen), then XOR `N / H_N` fragments on average, which reads about `M / H_N` bytes: 12% to 20% of the message for 2,334 to 100 fragments | Data part: copy one fragment. Repair part: `N` coefficients and `N × L / 2` multiply-adds over GF(2^16), reading every byte of the message once |
 | Receiver, each part | Keep the fragment if new | Run the chooser; XOR out the fragments already known (up to `M / H_N` bytes); then reduce the mixed parts held, a cascade of XORs of `L` bytes each | Data part: keep it. Repair part: subtract the known fragments, about `(N − e) × L / 2` multiply-adds, done as the part arrives (see below) |
-| Receiver, at the end | Join the fragments and check the CRC-32 | The last part finishes the cascade, XORs only; then join and check | Solve: `e²` field operations for the Cauchy inverse and `e² × L / 2` multiply-adds to apply it; then join and check |
+| Receiver, at the end | Join the fragments and check the CRC-32 (BBQr: join, with no check; inflate if the sender used zlib) | The last part finishes the cascade, XORs only; then join and check | Solve: `e²` field operations for the Cauchy inverse and `e² × L / 2` multiply-adds to apply it; then join and check |
 | Sender memory | The message | The message and one buffer of `L` bytes | The message and one buffer of `L` bytes, plus optional multiplication tables: 256 KB, 128 bytes built per coefficient, or none |
 | Receiver memory | The fragments | The fragments, plus every mixed part not yet reduced to a single fragment; the number held is not bounded by `e` | The fragments, plus at most `e` repair rows of `L` bytes |
 
@@ -777,6 +777,16 @@ A letter at the start of the `seq` component fails every version 2 integer parse
 ### Why may a UR3 stream not be sent to any receiver?
 
 Because a version 2 receiver can read none of it. The encoder of an animated QR code gets no reply, so it cannot fall back after a failure; the user just sees a scan that never finishes, or in Sparrow, an error. The negotiation rule costs nothing for receivers that support version 3 and protects those that do not.
+
+### Why not BBQr?
+
+BBQr is simple and widely shipped. Coldcard Q speaks only BBQr, and Sparrow, Krux, BlueWallet, Nunchuk, and Bitcoin Safe show it as well (`wallet-animated-qr-survey-2026-12-14.md`). Its 8-character header is shorter than a UR3 header, so at version 10, level L, a BBQr part carries 240 bytes where a UR3 part carries 208 ([Capacity](#capacity)). Its optional zlib encoding shrinks a typical PSBT by about a third (BBQr's own table: 32% to 38% for its sample PSBTs). Three things keep it from doing what UR3 does:
+
+* **It is a loop.** A BBQr series is a fixed set of parts with no repair or mixed parts, so a missed part comes back one pass later, and its reception is the loop column of [Parts Needed](#parts-needed). For 20 KB in version 10 codes, the simulation (`chart_frames_data.py`) gives 199 frames for BBQr, 153 for a version 2 LT stream, and 108 for UR3 at a 90% read rate; 358, 233, and 138 at 70%. Zlib narrows the gap for a compressible file but does not change the shape: a loop's cost per part grows with the read loss and with display speed, and a UR3 stream's does not. Compression also helps least where the payloads are growing, because signatures and keys are random bytes; BBQr's own table shows a signed 100 KB transaction shrinking 23.5%.
+* **It stops at 1,295 parts.** The part count is two base-36 digits. A 73 KB PSBT at the 30-byte fragments SeedSigner uses by default would need about 2,400 parts, so BBQr must use larger QR versions; Coldcard Q goes to version 15, 25, or 40 by design. That suits a Coldcard Q screen and camera, not every signing device.
+* **It has no checksum.** The BBQr specification leaves error detection to the QR code's own error correction. That is a fair choice for a loop, where each part stands alone. With repair parts it is not, because one damaged part that slipped past the QR code's check would corrupt every fragment it helped recover; that is why each UR3 part carries a CRC-32.
+
+Nothing in the repair code of [Section 3](#3-additions-to-the-consensus-stack) depends on the UR syntax, and a BBQr extension could carry it. BBQr's header has no field for a repair part or a code identifier, though, so that extension would need a new header and the same negotiation rule as UR3. This proposal targets the UR stack because that is where the readers are: 13 of the 15 wallets surveyed read UR2, and 7 read BBQr.
 
 ### Why does a UR3 part carry a code identifier?
 

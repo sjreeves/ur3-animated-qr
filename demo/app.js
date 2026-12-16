@@ -8,8 +8,9 @@
   const num = (n, d = 0) => Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const facts = (el, list) => { el.innerHTML = list.map(([k, v]) => '<div><dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd></div>').join(''); };
-  const FMT = { loop: 'Loop', ur2: 'UR2 fountain', ur3: 'UR3 repair' };
-  const COLOR = { loop: 'var(--c-loop)', ur2: 'var(--c-ur2)', ur3: 'var(--c-ur3)' };
+  const FMT = { loop: 'Loop', ur2: 'UR2 fountain', ur3: 'UR3 repair', bbqr: 'BBQr loop' };
+  const ALL_FMTS = ['loop', 'bbqr', 'ur2', 'ur3'];
+  const COLOR = { loop: 'var(--c-loop)', ur2: 'var(--c-ur2)', ur3: 'var(--c-ur3)', bbqr: 'var(--c-bbqr)' };
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   function mulberry32(a) {
     return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -38,12 +39,15 @@
     if (enc.seqLen === 1) return enc.single();
     return enc.part(fmt === 'loop' ? ((k - 1) % enc.seqLen) + 1 : k);
   }
-  function makeEncoder(fmt, type, cbor, maxFrag) {
+  // BBQr sends the raw message (no CBOR wrapper); `raw` defaults to the bytes given.
+  function bbqrFileType(type, isText) { return isText ? 'U' : /psbt/.test(type) ? 'P' : 'B'; }
+  function makeEncoder(fmt, type, cbor, maxFrag, raw, isText) {
+    if (fmt === 'bbqr') return new U.BBQrEncoder(bbqrFileType(type, isText), raw || cbor, maxFrag);
     const minFrag = Math.min(10, maxFrag);
     return fmt === 'ur3' ? new U.UR3Encoder(type, cbor, maxFrag, minFrag) : new U.UR2Encoder(type, cbor, maxFrag, minFrag);
   }
   function lockVersion(enc, fmt, ecl) {        // the QR version that holds the longest part the stream will show
-    const sample = enc.seqLen === 1 ? enc.single() : partText(enc, fmt, fmt === 'loop' ? enc.seqLen : Math.max(20 * enc.seqLen, 999));
+    const sample = enc.seqLen === 1 || fmt === 'bbqr' ? enc.single() : partText(enc, fmt, fmt === 'loop' ? enc.seqLen : Math.max(20 * enc.seqLen, 999));
     return qrVersion(makeQR(sample.toUpperCase(), 0, ecl));
   }
   let detectorPromise = null;
@@ -123,7 +127,8 @@
     const now = performance.now();
     S.shown = S.shown.filter(t => now - t < 2000);
     const fps = S.shown.length > 1 ? (S.shown.length - 1) / ((S.shown[S.shown.length - 1] - S.shown[0]) / 1000) : 0;
-    const label = S.enc.seqLen === 1 ? 'single part' : S.cur.text.split('/')[1].toLowerCase();
+    const t = S.cur.text, label = S.enc.seqLen === 1 ? 'single part'
+      : S.fmt === 'bbqr' ? (parseInt(t.slice(6, 8), 36) + 1) + ' of ' + parseInt(t.slice(4, 6), 36) + ' (' + t.slice(0, 8) + ')' : t.split('/')[1].toLowerCase();
     $('s-bar').innerHTML = '<span>Frame <b>' + num(S.cur.k) + '</b></span><span>Part <b>' + esc(label) + '</b></span>' +
       '<span>QR <b>' + qrVersion(S.cur.qr) + '-' + S.ecl + '</b></span><span><b>' + num(S.cur.text.length) + '</b> characters</span>' +
       '<span><b>' + (S.running ? num(fps, 1) : '0') + '</b> frames/s</span>';
@@ -153,7 +158,7 @@
     S.running = false;
     $('s-go').textContent = 'Start';
     if (S.wake) { S.wake.release().catch(() => {}); S.wake = null; }
-    if (S.cur) sendBar();
+    if (S.cur && S.enc) sendBar();
   }
   function applySend() {
     const vals = {};
@@ -174,13 +179,13 @@
       S.ecl = vals['s-ecl'];
       S.period = Math.max(17, parseInt(vals['s-period'], 10) || 200);
       S.scale = Math.max(0.2, Math.min(1, (parseInt(vals['s-scale'], 10) || 100) / 100));
-      S.enc = makeEncoder(S.fmt, vals['s-type'].trim().toLowerCase(), cbor, Math.max(1, parseInt(vals['s-frag'], 10) || 100));
+      S.enc = makeEncoder(S.fmt, vals['s-type'].trim().toLowerCase(), cbor, Math.max(1, parseInt(vals['s-frag'], 10) || 100), msg, src === 'text');
       S.type = lockVersion(S.enc, S.fmt, S.ecl);
       S.next = frameFor(1);
       showFrame(S.next);
       S.next = frameFor(2);
       S.msgLen = msg.length;
-      S.sha = U.toHex(U.sha256(cbor));
+      S.sha = U.toHex(U.sha256(S.fmt === 'bbqr' ? msg : cbor));
       applySendFacts();
       if (wasRunning) startSend();
     } catch (e) {
@@ -192,7 +197,7 @@
       facts($('s-facts'), [
         ['Message', num(S.msgLen) + ' B'], ['Fragments (seqLen)', num(S.enc.seqLen)], ['Fragment', num(S.enc.fragLen) + ' B'],
         ['QR version', S.type + '-' + S.ecl], ['Frame period', num(S.period) + ' ms'], ['One pass', num(S.enc.seqLen * S.period / 1000, 1) + ' s'],
-        ['SHA-256 of the UR body', S.sha.slice(0, 16)],
+        [S.fmt === 'bbqr' ? 'SHA-256 of the data sent' : 'SHA-256 of the UR body', S.sha.slice(0, 16)],
       ]);
   }
   $('s-go').addEventListener('click', () => (S.running ? pauseSend() : startSend()));
@@ -252,6 +257,7 @@
   function fmtName() {
     const f = R.dec.formats;
     if (!f.size) return '–';
+    if (f.has('BBQr')) return 'BBQr loop';
     if (f.has('single')) return 'Single part';
     if (f.has('UR3') && f.has('UR2')) return 'UR2 and UR3';
     if (f.has('UR3')) return 'UR3 repair';
@@ -279,6 +285,10 @@
     R.lastText = t;
     R.reads++;
     const now = performance.now();
+    if (/^B\$/i.test(t) !== (R.dec instanceof U.BBQrDecoder)) {   // first part decides which decoder reads the stream
+      if (R.dec.params) { R.rejects++; R.lastReason = 'other format'; return; }
+      R.dec = /^B\$/i.test(t) ? new U.BBQrDecoder() : new U.Decoder();
+    }
     const res = R.dec.receivePart(t);
     if (!res.ok) { R.rejects++; R.lastReason = res.reason; return; }
     if (R.firstAt === null) R.firstAt = now;
@@ -286,13 +296,16 @@
     if (res.kind === 'mixed') R.sawMixed = true;
     if (res.kind !== 'single') {
       let u = res.num + R.offset;
-      if (R.maxU !== null && res.kind === 'fixed' && u < R.maxU - res.seqLen / 2) { R.offset += res.seqLen; u += res.seqLen; }
+      if (R.maxU !== null && (res.kind === 'fixed' || res.kind === 'bbqr') && u < R.maxU - res.seqLen / 2) { R.offset += res.seqLen; u += res.seqLen; }
       if (R.minU === null) R.minU = u;
       R.maxU = Math.max(R.maxU === null ? u : R.maxU, u);
     } else { R.minU = R.maxU = 1; }
     $('r-prog').style.width = 100 * R.dec.progress() + '%';
     drawMap();
-    if (R.dec.isComplete()) finishScan(now);
+    if (R.dec.isComplete() && !R.done) {
+      R.done = true;
+      if (R.dec.inflating) R.dec.inflating.then(() => finishScan(now)); else finishScan(now);
+    }
   }
   function finishScan(now) {
     R.done = true;
@@ -313,7 +326,8 @@
     drawMap();
     recvFacts();
     $('r-result').innerHTML = '<div class="result' + (ok ? '' : ' bad') + '"><b>' + (ok ? 'Message received' : 'Failed: ' + esc(d.error)) + '</b><br>' +
-      (ok ? num(run.bytes) + '-byte UR body, checksum verified. SHA-256 of the UR body <span class="mono">' + run.sha + '</span>, which should match the sender.<br>' : '') +
+      (ok ? (d instanceof U.BBQrDecoder ? num(run.bytes) + ' bytes, all parts joined (BBQr has no checksum). SHA-256 of the data <span class="mono">'
+        : num(run.bytes) + '-byte UR body, checksum verified. SHA-256 of the UR body <span class="mono">') + run.sha + '</span>, which should match the sender.<br>' : '') +
       num(run.seconds, 1) + ' s; ' + num(run.framesShown) + ' frames shown for ' + num(run.seqLen) + ' fragments (' + num(run.perFrameNeeded, 2) + ' per fragment)' +
       (run.periodMs !== '' ? '; the sender showed a frame about every ' + num(run.periodMs) + ' ms' : '') + '.</div>';
     renderRuns();
@@ -461,12 +475,13 @@
     const rate = Math.max(0.05, Math.min(1, (parseInt($('m-rate').value, 10) || 90) / 100));
     const trials = Math.max(1, Math.min(1000, parseInt($('m-trials').value, 10) || 20));
     const late = Math.max(0, parseInt($('m-late').value, 10) || 0);
-    const res = { loop: [], ur2: [], ur3: [] }, rnd = mulberry32(12345);
+    const res = { loop: [], bbqr: [], ur2: [], ur3: [] }, rnd = mulberry32(12345);
     $('m-go').disabled = true;
     for (let t = 0; t < trials; t++) {
       const msg = U.makeMessage(10 * N, 'sim' + t);
-      for (const fmt of ['loop', 'ur2', 'ur3']) {
-        const enc = makeEncoder(fmt, 'bytes', msg, 10), dec = new U.Decoder();
+      for (const fmt of ALL_FMTS) {
+        if (fmt === 'bbqr' && N > U.BBQR_MAX_PARTS) continue;
+        const enc = makeEncoder(fmt, 'bytes', msg, 10), dec = fmt === 'bbqr' ? new U.BBQrDecoder() : new U.Decoder();
         let k = late, shown = 0;
         while (!dec.isComplete() && shown < 200 * N) { k++; shown++; if (rnd() < rate) dec.receivePart(partText(enc, fmt, k)); }
         res[fmt].push(shown / N);
@@ -478,10 +493,11 @@
     $('m-go').disabled = false;
     $('m-status').textContent = trials + ' trials, ' + N + ' parts, ' + Math.round(rate * 100) + '% read. Frames shown per fragment: mean (95th percentile).';
     const ref = late === 0 && PY_REF[N + ':' + Math.round(rate * 100)];
-    $('m-ref').textContent = ref ? 'Python simulation for the same case: loop ' + ref[0] + ', UR2 ' + ref[1] + ', UR3 ' + ref[2] + '.' : '';
+    $('m-ref').textContent = (ref ? 'Python simulation for the same case: loop ' + ref[0] + ', UR2 ' + ref[1] + ', UR3 ' + ref[2] + '. ' : '') +
+      'BBQr is a loop like the first bar, so its bar should match it' + (N > U.BBQR_MAX_PARTS ? '; it is left out here because BBQr stops at 1,295 parts.' : '.');
   });
   function simRows(res) {
-    return ['loop', 'ur2', 'ur3'].map(f => {
+    return ALL_FMTS.filter(f => res[f].length).map(f => {
       const a = res[f].slice().sort((x, y) => x - y);
       const mean = a.reduce((s, x) => s + x, 0) / a.length, p95 = a[Math.min(a.length - 1, Math.ceil(0.95 * a.length) - 1)];
       return { label: FMT[f], value: mean, color: COLOR[f], text: num(mean, 2) + ' (' + num(p95, 2) + ')' };
@@ -498,10 +514,10 @@
     const ctx = c.getContext('2d', { willReadFrequently: true });
     const rows = [];
     $('k-go').disabled = true;
-    for (const fmt of ['loop', 'ur2', 'ur3']) {
+    for (const fmt of ALL_FMTS) {
       let enc;
       try { enc = makeEncoder(fmt, 'bytes', msg, frag); } catch (e) { $('k-status').textContent = e.message; break; }
-      const type = lockVersion(enc, fmt, 'L'), dec = new U.Decoder();
+      const type = lockVersion(enc, fmt, 'L'), dec = fmt === 'bbqr' ? new U.BBQrDecoder() : new U.Decoder();
       let k = 0, unread = 0, renderMs = 0, readMs = 0;
       while (!dec.isComplete() && k < 30 * enc.seqLen + 50) {
         k++;

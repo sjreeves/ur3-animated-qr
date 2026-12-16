@@ -561,12 +561,87 @@
     }
   }
 
+  // ---------------------------------------------------------------- BBQr (Coinkite), for comparison
+  // Header: 'B$', encoding (H hex, 2 Base32, Z zlib then Base32), file type, part count and part index
+  // in two base-36 digits each. Parts are a plain loop; there is no per-part checksum.
+  const B36 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const b36 = n => B36[Math.floor(n / 36)] + B36[n % 36];
+  const BBQR_MAX_PARTS = 1295;
+  class BBQrEncoder {
+    // Base32 encoding; every part but the last carries a multiple of 5 bytes, as the spec requires.
+    constructor(typeCode, raw, maxBytes) {
+      this.typeCode = typeCode;
+      this.message = raw;
+      this.fragLen = Math.max(5, Math.floor(maxBytes / 5) * 5);
+      const text = base32Encode(raw).toUpperCase(), per = this.fragLen * 8 / 5;
+      this.chunks = [];
+      for (let o = 0; o < text.length; o += per) this.chunks.push(text.slice(o, o + per));
+      if (!this.chunks.length) this.chunks.push('');
+      this.seqLen = this.chunks.length;
+      if (this.seqLen > BBQR_MAX_PARTS) throw new Error('BBQr is limited to 1,295 parts: raise the fragment size');
+    }
+    part(k) {
+      const i = (k - 1) % this.seqLen;
+      return 'B$2' + this.typeCode + b36(this.seqLen) + b36(i) + this.chunks[i];
+    }
+    single() { return this.part(1); }
+  }
+  class BBQrDecoder {
+    constructor() {
+      this.header = null; this.params = null;
+      this.simple = new Map(); this.repairs = new Map();
+      this.result = null; this.error = null; this.inflating = null;
+      this.formats = new Set();
+    }
+    isComplete() { return this.result !== null || this.error !== null || this.inflating !== null; }
+    progress() { return this.params ? (this.isComplete() ? 1 : this.simple.size / this.params[0]) : 0; }
+    receivePart(text) {
+      if (this.isComplete()) return { ok: false, reason: 'complete' };
+      const t = text.toUpperCase();
+      if (!t.startsWith('B$') || t.length < 8) return { ok: false, reason: 'not BBQr' };
+      const enc = t[2], counts = t.slice(4, 8);
+      if (!'H2Z'.includes(enc)) return { ok: false, reason: 'unknown BBQr encoding' };
+      if (!/^[0-9A-Z]{4}$/.test(counts)) return { ok: false, reason: 'bad BBQr header' };
+      const total = parseInt(counts.slice(0, 2), 36), idx = parseInt(counts.slice(2), 36);
+      if (total < 1 || idx >= total) return { ok: false, reason: 'bad BBQr part number' };
+      if (this.header === null) { this.header = t.slice(0, 6); this.params = [total, 0, 0, 0]; }
+      else if (t.slice(0, 6) !== this.header) return { ok: false, reason: 'other BBQr series' };
+      const body = t.slice(8), info = { ok: true, kind: 'bbqr', num: idx + 1, seqLen: total };
+      this.formats.add('BBQr');
+      if (this.simple.has(idx)) return this.simple.get(idx).data === body ? info : { ok: false, reason: 'conflicting duplicate' };
+      this.simple.set(idx, { data: body });
+      if (this.simple.size === total) this.finish();
+      return info;
+    }
+    finish() {
+      const [total] = this.params, enc = this.header[2];
+      try {
+        const parts = [];
+        for (let i = 0; i < total; i++) {
+          const p = this.simple.get(i).data;
+          parts.push(enc === 'H' ? fromHex(p) : base32Decode(p));
+        }
+        const raw = concat(...parts);
+        this.params[3] = parts[0].length;
+        if (enc === 'Z') {
+          this.inflating = BBQrDecoder.inflate(raw).then(out => { this.result = out; this.params[1] = out.length; },
+                                                         e => { this.error = 'decompression failed: ' + e.message; });
+        } else { this.result = raw; this.params[1] = raw.length; }
+      } catch (e) { this.error = e.message; }
+    }
+  }
+  BBQrDecoder.inflate = async raw => {        // raw deflate (zlib wbits=-10)
+    const out = new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return new Uint8Array(await new Response(out).arrayBuffer());
+  };
+
   const api = {
     concat, u32be, toHex, fromHex, equalBytes, crc32, sha256, utf8,
     bytewordsEncode, bytewordsDecode, base32Encode, base32Decode, payloadEncode, payloadDecode,
     encodePart, decodePart, cborBytes, Xoshiro256, makeMessage, chooseFragments,
     findNominalFragmentLength, partition, GF_EXP, GF_LOG, gfMul, gfInv, cauchy, symbolLength, partPoint,
     toSymbols, fromSymbols, cauchyInverse, UR2Encoder, UR3Encoder, parse, Decoder, MAX_SEQ_LEN, CODE_ID,
+    BBQrEncoder, BBQrDecoder, BBQR_MAX_PARTS,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.URCodec = api;
 })(typeof self !== 'undefined' ? self : this);

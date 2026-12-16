@@ -6,7 +6,7 @@ Post-quantum signatures will turn signed PSBTs into hundreds or thousands of QR 
 
 ![Time to receive against display speed: UR3 stays flat while loops and UR2 slow down](proposal/charts/ur3-display-speed-chart.png)
 
-![Frames to send a 20 KB PSBT: UR3 needs 30% to 41% fewer than UR2](proposal/charts/ur3-frames-20kb-chart.png)
+![Frames to send a 20 KB PSBT: UR3 needs 30% to 41% fewer than UR2, and fewer than a UR2 loop or BBQr](proposal/charts/ur3-frames-20kb-chart.png)
 
 UR3's gain has two parts. Base32 text fits 208 bytes in a version 10 QR code where UR2's Bytewords fits 164, so there are fewer frames to send. And with repair frames, fewer of the frames shown go to waste. All figures are simulated; see the guide's Section 2.
 
@@ -14,14 +14,14 @@ UR3's gain has two parts. Base32 text fits 208 bytes in a version 10 QR code whe
 
 **https://sjreeves.github.io/ur3-animated-qr/**
 
-Open it on a desktop, use "Open on phone" to load it on a phone, and send from one to the other. Compare UR3 with the UR2 fountain and a plain loop at the same settings; the receiver reports time, frames shown, and frames shown per fragment (1.00 means nothing was missed). The page is one self-contained file, `demo/ur3-demo.html`; see `demo/README.md`.
+Open it on a desktop, use "Open on phone" to load it on a phone, and send from one to the other. Compare UR3 with the UR2 fountain, a plain loop, and BBQr at the same settings; the receiver reports time, frames shown, and frames shown per fragment (1.00 means nothing was missed). The page is one self-contained file, `demo/ur3-demo.html`; see `demo/README.md`.
 
 ## Read more
 
 - What changes in the UR specification: [`proposal/bcr-2020-005-ur-v3.0.0.md`](proposal/bcr-2020-005-ur-v3.0.0.md) and [the diff from 2.1.0](proposal/bcr-2020-005-ur-2.1.0-to-3.0.0.diff)
 - How to implement it: [the implementation guide](proposal/bcr-2026-xxx-ur3-multipart.md), Sections 3 to 5, with test vectors in Section 7
-- What it costs against UR2 and a loop: the guide's Section 2, and [`proposal/timing/`](proposal/timing/timing-report-2026-12-14.md)
-- Why these choices: the Q&A sections of the guide and the specification
+- What it costs against UR2, a loop, and BBQr: the guide's Section 2, and [`proposal/timing/`](proposal/timing/timing-report-2026-12-14.md)
+- Why these choices, including why not BBQr: the Q&A sections of the guide and the specification
 - What breaks if a UR3 stream is sent to an older reader: the guide's Section 6, and [`proposal/compat/`](proposal/compat/)
 - What wallets show and read today: [the wallet survey](proposal/wallet-animated-qr-survey-2026-12-14.md)
 

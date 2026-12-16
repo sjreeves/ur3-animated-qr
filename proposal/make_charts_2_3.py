@@ -8,8 +8,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 INK, DIM, GRID = "#1b1f2a", "#5b6170", "#e6e8ee"
-C = {"loop": "#c8642f", "lt": "#4b57e0", "repair": "#00968c"}
-NAMES = {"loop": "Loop", "lt": "UR2 fountain", "repair": "UR3 repair frames"}
+C = {"loop": "#c8642f", "bbqr": "#93398e", "lt": "#4b57e0", "repair": "#00968c"}
+NAMES = {"loop": "UR2 parts, looped", "bbqr": "BBQr (loop)", "lt": "UR2 fountain", "repair": "UR3 repair frames"}
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 15})
 
 
@@ -35,7 +35,8 @@ fig.subplots_adjust(left=0.20, right=0.93, top=0.80, bottom=0.14)
 labels, y = [], 0
 ticks = []
 for row in D["rows"]:
-    for k in ("loop", "lt", "repair"):
+    top = y
+    for k in ("loop", "bbqr", "lt", "repair"):
         v = row[k]
         ax.barh(y, v, color=C[k], height=0.72)
         ax.text(v + 6, y, "%s frames · %s s at 200 ms" % (format(round(v), ","), format(round(v * 0.2), ",")),
@@ -43,20 +44,22 @@ for row in D["rows"]:
         ticks.append(y)
         labels.append(NAMES[k])
         y -= 1
-    ax.text(-0.205, y + 3.95, "Reader catches %d%% of frames" % round(row["read_rate"] * 100), transform=ax.get_yaxis_transform(),
+    ax.text(-0.205, top + 0.95, "Reader catches %d%% of frames" % round(row["read_rate"] * 100), transform=ax.get_yaxis_transform(),
             color=INK, fontsize=15, fontweight="bold", ha="left")
     y -= 1.2
 ax.set_yticks(ticks)
 ax.set_yticklabels(labels, color=INK)
-ax.set_xlim(0, 700)
+ax.set_xlim(0, 760)
 ax.set_xlabel("Frames shown until the message is complete", color=INK, labelpad=10)
 clean(ax)
 r90, r70 = D["rows"]
 frame(fig, "UR3 sends a 20 KB PSBT in %d%% to %d%% fewer frames than UR2"
       % (round(100 * (1 - r90["repair"] / r90["lt"])), round(100 * (1 - r70["repair"] / r70["lt"]))),
-      "Version 10 QR codes, level L. Base32 fits %d bytes per frame (%d fragments); Bytewords fits %d (%d fragments)."
-      % (D["fragment_bytes"]["ur3"], D["fragments"]["ur3"], D["fragment_bytes"]["v2"], D["fragments"]["v2"]),
-      "Mean of %d simulated scans each (chart_frames_data.py), reader starting with the first frame. Draft UR3 proposal, not adopted by Blockchain Commons." % D["trials"])
+      "Version 10 QR codes, level L. Bytes per frame: UR3 %d (%d fragments), BBQr %d (%d), UR2 %d (%d)."
+      % (D["fragment_bytes"]["ur3"], D["fragments"]["ur3"], D["fragment_bytes"]["bbqr"], D["fragments"]["bbqr"],
+         D["fragment_bytes"]["v2"], D["fragments"]["v2"]),
+      "Mean of %d simulated scans each (chart_frames_data.py), reader starting with the first frame. BBQr wallets loop their parts; Coldcard Q uses versions 15 to 40.\n"
+      "Draft UR3 proposal, not adopted by Blockchain Commons." % D["trials"])
 fig.savefig("charts/ur3-frames-20kb-chart.png", facecolor="white")
 plt.close(fig)
 
