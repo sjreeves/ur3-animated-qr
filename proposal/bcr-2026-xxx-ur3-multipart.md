@@ -2,11 +2,11 @@
 
 Implementer's guide for UR3 parts: Reed-Solomon multipart URs in Base32.
 
-## BCR-2026-xxx
+## BCR-2026-XXX DRAFT
 
 **Draft proposal by Stan Reeves. Not adopted by Blockchain Commons.**
 
-Date: December 15, 2026 (draft 4)
+Date: December 16, 2026
 
 ---
 
@@ -181,7 +181,7 @@ Signing devices receive unsigned PSBTs, which stayed under 15 KB in the post-qua
 
 Over a whole transfer, the pure-Python reference decoders show the trade on a desktop. A UR3 receiver reads 8% to 34% fewer frames than a version 2 receiver and spends 2 to 8 times its CPU. For example, a 70 KB message at 68-byte fragments, read at 70%, took 1,473 frames and 2.2 s of CPU against 2,242 frames and 0.43 s. At 200 ms per frame, the 769 frames saved are 154 s of scanning.
 
-**Do the row work as parts arrive.** The per-part figure for a UR3 receiver assumes it subtracts the known fragments from each repair row when the row arrives, and subtracts each new fragment from the rows it holds. A receiver that leaves this for the end adds `e × (N − e) × L / 2` multiply-adds to the final step: about 3 s with full tables and 12 s with small tables on the Cortex-M4, for 70 KB at 30-byte fragments with 30% missed. The reference implementation, `ur_repair.py`, leaves it for the end for clarity, and so do the Python figures above.
+**Do the row work as parts arrive.** The per-part figure for a UR3 receiver assumes it subtracts the known fragments from each repair row when the row arrives, and subtracts each new fragment from the rows it holds. A receiver that leaves this for the end adds `e × (N − e) × L / 2` multiply-adds to the final step: about 3 s with full tables and 12 s with small tables on the Cortex-M4, for 70 KB at 30-byte fragments with 30% missed. The reference implementation, `ur_repair.py`, does this. The Python figures above were measured with an earlier version that left the work to the end; the total is about the same either way, but the wait at the end is not. In one Python run (20 KB, 30-byte fragments, 30% of parts missed), the last part took 0.38 s instead of 1.41 s, for 1.3 s and 1.6 s of CPU in all.
 
 **Text encoding** is not a computing question. For a 1,150-byte part on the Cortex-M4, Base32 takes 0.78 ms and Bytewords 0.29 ms, both with the CRC-32.
 
@@ -470,10 +470,10 @@ def part(self, part_num):
 
 ### When to Send a UR3 Stream
 
-The receiver of an animated QR code cannot talk back, so the encoder cannot ask. An encoder MUST NOT send a UR3 stream unless it knows the receiver supports version 3:
+An animated QR code is one-way: the receiver cannot tell the sender what it reads, so the encoder cannot ask. An encoder MUST NOT send a UR3 stream unless it knows the receiver supports version 3. Two cases give it that knowledge:
 
-* by configuration, such as a setting the user enables for a paired device; or
-* because the message being answered arrived as a UR3 stream. A signing device that received an unsigned PSBT as a UR3 stream MAY return the signed PSBT as one.
+* **Configuration.** The user enables UR3 for a paired device or wallet, as a setting. This is the only way to choose UR3 for a first transfer, such as an unsigned PSBT going to a signing device.
+* **A round trip.** Many QR exchanges come in pairs: a wallet shows an unsigned PSBT and the signing device shows the signed one back. When the first leg arrived as a UR3 stream, the second leg MAY be sent as one, because the sender of the first leg is the receiver of the second. This holds only because an implementation that sends UR3 MUST also read it.
 
 Otherwise the encoder MUST send a version 2 stream. [Section 6](#6-compatibility-with-version-2-decoders) shows why.
 
@@ -551,7 +551,7 @@ def receive_part(self, text):
     else:
         if x in self.repairs:
             return False
-        self.repairs[x] = base.to_symbols(data)
+        self._add_repair(x, base.to_symbols(data))
     self._run()
     return True
 ```
@@ -565,9 +565,18 @@ The decoder keeps the state BCR-2024-001 describes, the simple and mixed parts o
 Let `e` be the number of fragments still unknown. As soon as the decoder holds at least `e` repair rows, it can recover every missing fragment:
 
 1. Choose any `e` of the repair rows.
-2. From each chosen row, subtract (XOR away) the contribution `c(x, y_i) × fragment i` of every known fragment. What remains is a combination of the `e` missing fragments only.
+2. From each chosen row, subtract (XOR away) the contribution `c(x, y_i) × fragment i` of every known fragment. What remains is a combination of the `e` missing fragments only. The reference does this as parts arrive (`_add_repair` for a new row, `_simple` for a new fragment), so at the end it is already done.
 3. Solve the `e × e` system whose matrix has entries `c(x, y)` for the chosen repair points `x` and missing fragment points `y`. The matrix is a Cauchy matrix and always invertible. Its inverse has a closed form, computed below in `O(e^2)` operations; Gaussian elimination gives the same result.
 4. Process each recovered fragment as a simple part, so the LT decoder can use it too.
+
+```python
+def _add_repair(self, x, symbols):
+    """Keep a repair row with the known fragments' contributions already removed,
+    so the work is done as parts arrive and not at the end."""
+    for i, frag in self.simple.items():
+        _mul_add(symbols, cauchy(x, data_point(i)), to_symbols(frag))
+    self.repairs[x] = symbols
+```
 
 ```python
 def _try_repair(self):
@@ -577,13 +586,9 @@ def _try_repair(self):
         return False
     xs = sorted(self.repairs)[:len(missing)]
     ys = [data_point(i) for i in missing]
-    # Remove the known fragments' contribution from each chosen repair row.
-    rhs = []
-    for x in xs:
-        acc = array("H", self.repairs[x])
-        for i, frag in self.simple.items():
-            _mul_add(acc, cauchy(x, data_point(i)), to_symbols(frag))
-        rhs.append(acc)
+    # Each row already has the known fragments removed (_add_repair, _simple):
+    # what remains is a combination of the missing fragments only.
+    rhs = [self.repairs[x] for x in xs]
     inv = cauchy_inverse(xs, ys)
     width = len(rhs[0])
     for u, i in enumerate(missing):
@@ -626,9 +631,9 @@ Unlike an LT decoder, which can only estimate progress, a decoder of a UR3 strea
 
 ### Implementation Notes
 
-* A decoder SHOULD do step 2 incrementally: subtract each known fragment from each stored repair row as either arrives, so the work is spread over the time the parts take to arrive. Left to the end, step 2 adds `e × (seqLen − e) × ceil(fragmentLen / 2)` multiply-adds to the final step ([Computational Cost](#computational-cost)). The reference implementation leaves it to the end for clarity.
+* A decoder SHOULD do step 2 incrementally: subtract each known fragment from each stored repair row as either arrives, so the work is spread over the time the parts take to arrive. Left to the end, step 2 adds `e × (seqLen − e) × ceil(fragmentLen / 2)` multiply-adds to the final step ([Computational Cost](#computational-cost)). The reference implementation does it incrementally.
 * Keeping fragments in logarithm form saves one table lookup per multiply-add.
-* The logarithm and antilogarithm tables take 256 KB as 16-bit arrays; the reference doubles the antilogarithm table to avoid a modulo. A device without that much memory can multiply by shifts and XORs instead, at a cost in speed.
+* The logarithm and antilogarithm tables take 256 KB as 16-bit arrays; the reference doubles the antilogarithm table to avoid a modulo. They are optional. A device without that memory can build a 128-byte table for each coefficient as it uses it (the "small tables" of [Computational Cost](#computational-cost), 2 to 4 times slower), or multiply by shifts and XORs with no tables at all.
 * Memory beyond the message itself is one row of the symbol length per repair part held, and at most `seqLen` rows are ever needed.
 
 ## 6. Compatibility With Version 2 Decoders

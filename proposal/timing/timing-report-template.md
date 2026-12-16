@@ -1,6 +1,6 @@
 # UR3 Repair Parts: Computational Cost
 
-Companion measurements for the UR3 repair-parts proposal. Draft, December 14, 2026. Not posted.
+Companion measurements for the UR3 repair-parts proposal. December 14, 2026; revised December 16, 2026.
 
 ## Summary
 
@@ -84,7 +84,7 @@ SeedSigner decodes and encodes UR in Python. These are one simulated transfer ea
 
 {{table:python}}
 
-In Python, a repair part costs 15 to 55 times a mixed part, and decoding a repair stream costs 2 to 8 times as much CPU as decoding a version 2.1 stream. Both factors should carry over to a slower machine running the same interpreter, but the absolute times on a Pi Zero were not measured. The reference decoder solves everything at the end, which is the worst case for a Pi Zero; a SeedSigner implementation should do the row work per frame, or use a small C extension, which the ARM1176 column above puts at a few milliseconds per frame.
+In Python, a repair part costs 15 to 55 times a mixed part, and decoding a repair stream costs 2 to 8 times as much CPU as decoding a version 2.1 stream. Both factors should carry over to a slower machine running the same interpreter, but the absolute times on a Pi Zero were not measured. These figures were measured when the reference decoder left the row work to the end. It now does that work as parts arrive, which leaves the total about the same and shortens the wait after the last part; a SeedSigner implementation could also use a small C extension, which the ARM1176 column above puts at a few milliseconds per frame.
 
 ## Text Encoding
 
@@ -101,7 +101,7 @@ Frames saved in one simulated transfer by a repair stream instead of a version 2
 * **Device times come from an emulator.** Instruction counts are exact; cycles per instruction and memory waits are estimated. The next step is to run `rs16.c` on a Cortex-M4 board and an ESP32-S3 board and replace the estimates.
 * **Xtensa is a stand-in.** Jade's chips were represented by RISC-V instruction counts.
 * **Pi Zero Python is unmeasured.**
-* **The final solve is not incremental.** It uses the closed-form Cauchy inverse at the end. An online elimination could spread part of that work over the arriving frames; it was not tried.
+* **The final solve is only partly incremental.** Subtracting the known fragments happens as parts arrive; the `e × e` solve uses the closed-form Cauchy inverse at the end. An online elimination could spread that work over the arriving frames too; it was not tried.
 
 ## Files
 

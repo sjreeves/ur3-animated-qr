@@ -465,7 +465,7 @@ class Decoder:
         self.params = None            # (seq_len, message_len, checksum, fragment_len)
         self.simple = {}              # fragment index -> bytes
         self.mixed = {}               # frozenset of indexes -> bytes
-        self.repairs = {}             # evaluation point x -> symbols
+        self.repairs = {}             # evaluation point x -> symbols, known fragments already subtracted
         self.queue = []
         self.result = None            # (type, message) once complete
         self.error = None
@@ -502,7 +502,7 @@ class Decoder:
             x = repair_point(num, seq_len)
             if x in self.repairs:
                 return False
-            self.repairs[x] = to_symbols(data)
+            self._add_repair(x, to_symbols(data))
         else:
             self.queue.append((frozenset(choose_fragments(num, seq_len, checksum)), data))
         self._run()
@@ -523,11 +523,22 @@ class Decoder:
                     self._mixed(idx, data)
             progress = self._try_repair()
 
+    def _add_repair(self, x, symbols):
+        """Keep a repair row with the known fragments' contributions already removed,
+        so the work is done as parts arrive and not at the end."""
+        for i, frag in self.simple.items():
+            _mul_add(symbols, cauchy(x, data_point(i)), to_symbols(frag))
+        self.repairs[x] = symbols
+
     def _simple(self, idx, data):
         (i,) = idx
         if i in self.simple:
             return
         self.simple[i] = data
+        if self.repairs:                  # remove the new fragment from every row held
+            sym = to_symbols(data)
+            for x, row in self.repairs.items():
+                _mul_add(row, cauchy(x, data_point(i)), sym)
         reduced = {}
         for k, v in self.mixed.items():
             if idx < k:
@@ -576,13 +587,9 @@ class Decoder:
             return False
         xs = sorted(self.repairs)[:len(missing)]
         ys = [data_point(i) for i in missing]
-        # Remove the known fragments' contribution from each chosen repair row.
-        rhs = []
-        for x in xs:
-            acc = array("H", self.repairs[x])
-            for i, frag in self.simple.items():
-                _mul_add(acc, cauchy(x, data_point(i)), to_symbols(frag))
-            rhs.append(acc)
+        # Each row already has the known fragments removed (_add_repair, _simple):
+        # what remains is a combination of the missing fragments only.
+        rhs = [self.repairs[x] for x in xs]
         inv = cauchy_inverse(xs, ys)
         width = len(rhs[0])
         for u, i in enumerate(missing):

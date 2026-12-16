@@ -13,7 +13,7 @@ A survey of the source code of 15 open-source wallets and signing devices: what 
 
 ## Verdict
 
-Of the seven phone and desktop wallets here with a UR2 encoder, three show a true fountain: Sparrow, Specter Desktop, and Envoy. The other four loop: BlueWallet and Bitcoin Safe loop the fixed-rate parts, and Nunchuk and Green loop a short finite list. Signing devices mostly do run the fountain; Jade is the exception. Your suspicion about Nunchuk is right: it builds a list of 2 × `seqLen` parts (every fixed-rate part plus an equal number of mixed parts), then repeats that list once a second.
+Of the seven phone and desktop wallets here with a UR2 encoder, three show a true fountain: Sparrow, Specter Desktop, and Envoy. The other four loop: BlueWallet and Bitcoin Safe loop the fixed-rate parts, and Nunchuk and Green loop a short finite list. Signing devices mostly do run the fountain; Jade is the exception. Nunchuk, for example, builds a list of 2 × `seqLen` parts (every fixed-rate part plus an equal number of mixed parts), then repeats that list once a second.
 
 ## Display
 
@@ -64,9 +64,9 @@ Every wallet with a UR2 decoder uses a full fountain decoder (bc-ur, Hummingbird
 
 1. **The fountain's benefit reaches readers only from Sparrow, Specter Desktop, Envoy, and most signing devices.** A PSBT shown by Nunchuk, BlueWallet, Green, Bitcoin Safe, or Jade is a loop or a short looped list. In practice the phone-and-desktop side of the ecosystem has fallen back to looping, at slow frame periods (500 to 1,000 ms) that hide the cost of missed frames.
 2. **The finite lists exist for a reason.** Nunchuk caches the bitmaps for its list (`qrBitmaps.getOrPut`); Jade renders its whole list into memory as images before showing it. Making a fresh QR image for every frame costs work that some apps and devices choose not to pay.
-3. **UR3 fits that habit better than LT does.** A looped list of `N` data parts plus `R` repair parts guarantees completion within one pass for any reader that misses at most `R` frames, wherever it starts. A looped LT list gives no such guarantee: which fragments its mixed parts happen to cover is luck. Jade's `4N/3` list, as UR3, would let any reader that misses up to a quarter of a pass finish in that pass. Worth one paragraph in the guide's encoder section: "an encoder MAY precompute a finite list of `N + R` parts and loop it; any reader that misses at most `R` distinct parts in one pass completes in that pass."
-4. **Frame periods in the field are slower than the guide's table shows.** Nunchuk and BlueWallet at 1,000 ms and Bitcoin Safe at 700 ms belong in the deployed-frame-period table in the guide's Section 2.
-5. **Two corrections for the announcement.** Don't say "UR2 is a fountain in practice." Say that UR2 defines a fountain, and that most phone and desktop wallets loop instead. And the BBQr camp (Coldcard, plus BBQr options in Nunchuk, Sparrow, BlueWallet, Krux, and Bitcoin Safe) is a loop with no recovery at all; the post should mention it, since Coldcard users will ask.
+3. **UR3 fits that habit better than LT does.** A looped list of `N` data parts plus `R` repair parts guarantees completion within one pass for any reader that misses at most `R` frames, wherever it starts. A looped LT list gives no such guarantee: which fragments its mixed parts happen to cover is luck. Jade's `4N/3` list, as UR3, would let any reader that misses up to a quarter of a pass finish in that pass. The guide allows such a list (Section 4, "Cost and Memory": an encoder MAY loop a precomputed list of `N + R` parts).
+4. **Frame periods in the field are slower than the guide first assumed.** Nunchuk and BlueWallet at 1,000 ms and Bitcoin Safe at 700 ms are now in the guide's table of deployed frame periods (Section 2).
+5. **UR2 defines a fountain, and most phone and desktop wallets loop instead.** It is wrong to say that UR2 is a fountain in practice. BBQr (Coldcard, plus BBQr options in Nunchuk, Sparrow, BlueWallet, Krux, and Bitcoin Safe) is a loop with no recovery at all; the guide compares it in "Why not BBQr?".
 
 ## Limits
 

@@ -209,7 +209,7 @@ class Decoder(base.Decoder):
         else:
             if x in self.repairs:
                 return False
-            self.repairs[x] = base.to_symbols(data)
+            self._add_repair(x, base.to_symbols(data))
         self._run()
         return True
 

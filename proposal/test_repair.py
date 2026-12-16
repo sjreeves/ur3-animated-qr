@@ -33,7 +33,8 @@ def recover(fr, have_data, repair_nums):
     d = u.Decoder(); d.params = (N, N * L, 0, L); d.type = "bytes"
     for i in have_data: d.simple[i] = fr[i]
     for rn in repair_nums:
-        d.repairs.setdefault(u.repair_point(rn, N), u.to_symbols(u.repair_data(fr, rn)))
+        if u.repair_point(rn, N) not in d.repairs:
+            d._add_repair(u.repair_point(rn, N), u.to_symbols(u.repair_data(fr, rn)))
     d._finish = lambda: None
     d._run()
     return all(d.simple.get(i) == fr[i] for i in range(N))
