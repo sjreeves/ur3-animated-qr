@@ -6,14 +6,9 @@ Post-quantum signatures will turn signed PSBTs into hundreds or thousands of QR 
 
 ![Time to receive against display speed: UR3 stays flat while loops and UR2 slow down](proposal/charts/ur3-display-speed-chart.png)
 
-|                                                    | Loop  | UR2   | UR3   |
-|----------------------------------------------------|------:|------:|------:|
-| Message per frame, QR version 10-L                 | 164 B | 164 B | 208 B |
-| Frames to send 20 KB, 90% of frames read           | 313   | 153   | 108   |
-| Frames to send 20 KB, 70% of frames read           | 564   | 233   | 138   |
-| Display 3× faster than the reader, per fragment    | 4.3   | 2.0   | 1.11  |
+![Frames to send a 20 KB PSBT: UR3 needs 30% to 41% fewer than UR2](proposal/charts/ur3-frames-20kb-chart.png)
 
-All figures are simulated; see the guide's Section 2.
+UR3's gain has two parts. Base32 text fits 208 bytes in a version 10 QR code where UR2's Bytewords fits 164, so there are fewer frames to send. And with repair frames, fewer of the frames shown go to waste. All figures are simulated; see the guide's Section 2.
 
 ## Try it
 
@@ -29,6 +24,12 @@ Open it on a desktop, use "Open on phone" to load it on a phone, and send from o
 - Why these choices: the Q&A sections of the guide and the specification
 - What breaks if a UR3 stream is sent to an older reader: the guide's Section 6, and [`proposal/compat/`](proposal/compat/)
 - What wallets show and read today: [the wallet survey](proposal/wallet-animated-qr-survey-2026-12-14.md)
+
+## What it costs
+
+![Up to 2½ minutes less scanning for under 3 seconds of computing](proposal/charts/ur3-time-vs-compute-chart.png)
+
+A repair frame takes more computing than a UR2 frame, because it combines every fragment. The extra work fits inside real frame periods, and the time saved scanning is far larger. The device figures are emulator estimates; details are in the guide's Section 2 and [`proposal/timing/`](proposal/timing/timing-report-2026-12-14.md).
 
 ## Check it
 
