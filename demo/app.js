@@ -128,7 +128,8 @@
     S.shown = S.shown.filter(t => now - t < 2000);
     const fps = S.shown.length > 1 ? (S.shown.length - 1) / ((S.shown[S.shown.length - 1] - S.shown[0]) / 1000) : 0;
     const t = S.cur.text, label = S.enc.seqLen === 1 ? 'single part'
-      : S.fmt === 'bbqr' ? (parseInt(t.slice(6, 8), 36) + 1) + ' of ' + parseInt(t.slice(4, 6), 36) + ' (' + t.slice(0, 8) + ')' : t.split('/')[1].toLowerCase();
+      : S.fmt === 'bbqr' ? (parseInt(t.slice(6, 8), 36) + 1) + ' of ' + parseInt(t.slice(4, 6), 36) + ' (' + t.slice(0, 8) + ')'
+      : S.fmt === 'ur3' ? (() => { const p = U.parse(t); return p.num + ' of ' + p.seqLen + (p.num > p.seqLen ? ' (repair)' : ''); })() : t.split('/')[1].toLowerCase();
     $('s-bar').innerHTML = '<span>Frame <b>' + num(S.cur.k) + '</b></span><span>Part <b>' + esc(label) + '</b></span>' +
       '<span>QR <b>' + qrVersion(S.cur.qr) + '-' + S.ecl + '</b></span><span><b>' + num(S.cur.text.length) + '</b> characters</span>' +
       '<span><b>' + (S.running ? num(fps, 1) : '0') + '</b> frames/s</span>';
@@ -441,8 +442,8 @@
     check(U.GF_EXP[15] === g.exp_15 && U.GF_EXP[16] === g.exp_16 && U.gfMul(0x1234, 0x5678) === g.mul_1234_5678, 'GF(2^16) multiply');
     check(U.gfInv(2) === g.inv_0002 && U.gfInv(0x1234) === g.inv_1234 && U.cauchy(9, 8) === g.cauchy_9_8, 'GF(2^16) inverse and Cauchy');
     for (const [raw, text] of V.base32) check(U.base32Encode(U.fromHex(raw)) === text && U.toHex(U.base32Decode(text.toUpperCase())) === raw, 'Base32 ' + raw);
-    check(JSON.stringify(V.points.parts.map(k => U.partPoint(k, 9))) === JSON.stringify(V.points.points), 'UR3 points');
-    out.push('Base32, GF(2^16), and points: ' + pass + ' passed');
+    check(U.toHex(U.frameMessage(U.concat(new Uint8Array([0x59, 1, 0]), U.makeMessage(256))).slice(0, 8)) === V.small.prefix_hex, 'UR3 framing');
+    out.push('Base32, GF(2^16), and framing: ' + pass + ' passed');
     const msg = U.concat(new Uint8Array([0x59, 1, 0]), U.makeMessage(256));
     const e3 = new U.UR3Encoder('bytes', msg, 30);
     V.small.stream_first_12.forEach((p, i) => check(e3.part(i + 1) === p, 'UR3 part ' + (i + 1)));
@@ -456,7 +457,7 @@
     const L = V.large, lm = U.concat(new Uint8Array([0x59, 0x27, 0x10]), U.makeMessage(10000)), le = new U.UR3Encoder('bytes', lm, 30), n = le.seqLen;
     check(le.part(1) === L.part_1 && le.part(n + 1) === L.part_N_plus_1 && le.part(n + 400) === L.part_N_plus_400, 'UR3 large parts');
     const cbors = [];
-    for (let k = 1; k <= n + 400; k++) cbors.push(le.partCbor(k));
+    for (let k = 1; k <= n + 400; k++) cbors.push(le.partBytes(k));
     check(U.toHex(U.sha256(U.concat(...cbors))) === L.sha, 'UR3 large, 734 parts hashed');
     const dl = new U.Decoder();
     let k = 0, missed = 0;

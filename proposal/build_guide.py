@@ -21,7 +21,8 @@ def extract(name):
     if name == "gf_tables":
         a = src.index("GF_POLY = ")
         b = src.index("def gf_mul")
-        return src[a:b].rstrip()
+        keep = [l for l in src[a:b].rstrip().split("\n") if not l.startswith(("MAX_REPAIR_SEQ_LEN", "CODE_ID"))]
+        return "\n".join(keep)
     obj = u
     parts = name.split(".")
     if parts[0] == "ur3":
@@ -102,13 +103,6 @@ def vectors(which):
                   "    except ValueError:",
                   "        pass"]
         return "```python\n" + "\n".join(lines) + "\n```"
-    if which == "points":
-        p = V["points"]
-        return "```python\n" + "\n".join([
-            "assert [part_point(k, 9) for k in %s] == %s" % (p["parts"], p["points"]),
-            "# Parts 1 and 9 are data parts; 10 is the first repair part; 65536 has the last distinct point;",
-            "# 65537 cycles back to the point of part 10.",
-        ]) + "\n```"
     if which == "small":
         s = V["small"]
         stream = ",\n".join('    "%s"' % x for x in s["stream_first_12"])
@@ -118,12 +112,15 @@ def vectors(which):
             "message = bytes([0x59, 0x01, 0x00]) + make_message(256)",
             'assert hashlib.sha256(message).hexdigest() == "%s"' % s["message_cbor_sha256"],
             'encoder = Encoder("bytes", message, 30)',
-            "assert (encoder.seq_len, encoder.fragment_len, encoder.checksum) == (%d, %d, %d)"
-            % (s["seqLen"], s["fragmentLen"], s["checksum"]),
-            "assert symbol_length(encoder.fragment_len) == %d" % s["symbolLen"],
+            "assert (encoder.seq_len, encoder.fragment_len, encoder.checksum, encoder.stream_id) == (%d, %d, %d, %d)"
+            % (s["seqLen"], s["fragmentLen"], s["checksum"], s["streamID"]),
             "",
-            'assert encoder.part_cbor(1).hex() == "%s"' % s["part_1_cbor_hex"],
-            'assert encoder.part_cbor(10).hex() == "%s"' % s["part_10_cbor_hex"],
+            "# The framed message begins with messageLen and the checksum.",
+            'assert frame_message(message)[:8].hex() == "%s"' % s["prefix_hex"],
+            "",
+            "# Part bytes before the CRC-32: partNum, seqLen, streamID, then the data.",
+            'assert encoder.part_bytes(1).hex() == "%s"' % s["part_1_bytes_hex"],
+            'assert encoder.part_bytes(10).hex() == "%s"' % s["part_10_bytes_hex"],
             "assert encoder.part_data(10) == repair_data(encoder.fragments, 1)",
             "",
             "# The first 12 frames of the stream: nine data parts, then three repair parts.",
@@ -150,8 +147,8 @@ def vectors(which):
             'assert encoder.part(1) == "%s"' % l["part_1"],
             'assert encoder.part(n + 1) == "%s"' % l["part_N_plus_1"],
             'assert encoder.part(n + 400) == "%s"' % l["part_N_plus_400"],
-            'assert hashlib.sha256(b"".join(encoder.part_cbor(k) for k in range(1, n + 401))).hexdigest() == "%s"'
-            % l["sha256_of_cbor_parts_1_to_N_plus_400"],
+            'assert hashlib.sha256(b"".join(encoder.part_bytes(k) for k in range(1, n + 401))).hexdigest() == "%s"'
+            % l["sha256_of_bytes_parts_1_to_N_plus_400"],
             "",
             "# With every seventh data part missed, exactly that many repair parts finish the message.",
             "decoder = Decoder()",

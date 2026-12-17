@@ -34,15 +34,15 @@ for (const bad of ['M', 'MZX', 'MZXW6Y', 'MZ', 'MZXR', 'MY1', 'MY0', 'MY8', 'MY=
   try { U.base32Decode(bad); } catch (e) { threw = true; }
   check(threw, 'base32 rejects ' + bad);
 }
-check(JSON.stringify(V3.points.parts.map(k => U.partPoint(k, 9))) === JSON.stringify(V3.points.points), 'points');
 
 // Small UR3 vectors (the bc-ur message)
 const msg = U.concat(new Uint8Array([0x59, 0x01, 0x00]), U.makeMessage(256));
 const s = V3.small;
 check(U.toHex(U.sha256(msg)) === s.message_cbor_sha256, 'make_message');
 const e3 = new U.UR3Encoder('bytes', msg, 30);
-check(e3.seqLen === s.seqLen && e3.fragLen === s.fragmentLen && e3.checksum === s.checksum, 'small params');
-check(U.toHex(e3.partCbor(1)) === s.part_1_cbor_hex && U.toHex(e3.partCbor(10)) === s.part_10_cbor_hex, 'small part CBOR');
+check(e3.seqLen === s.seqLen && e3.fragLen === s.fragmentLen && e3.checksum === s.checksum && e3.streamId === s.streamID, 'small params');
+check(U.toHex(U.frameMessage(msg).slice(0, 8)) === s.prefix_hex, 'small prefix');
+check(U.toHex(e3.partBytes(1)) === s.part_1_bytes_hex && U.toHex(e3.partBytes(10)) === s.part_10_bytes_hex, 'small part bytes');
 s.stream_first_12.forEach((p, i) => check(e3.part(i + 1) === p, 'small stream part ' + (i + 1)));
 let d = new U.Decoder();
 for (const p of s.decode_from) d.receivePart(p);
@@ -69,8 +69,8 @@ const n = le.seqLen;
 check(n === L.seqLen && le.fragLen === L.fragmentLen && le.checksum === L.checksum, 'large params');
 check(le.part(1) === L.part_1 && le.part(n + 1) === L.part_N_plus_1 && le.part(n + 400) === L.part_N_plus_400, 'large parts');
 const cbors = [];
-for (let k = 1; k <= n + 400; k++) cbors.push(le.partCbor(k));
-check(U.toHex(U.sha256(U.concat(...cbors))) === L.sha256_of_cbor_parts_1_to_N_plus_400, 'large sha256 of parts');
+for (let k = 1; k <= n + 400; k++) cbors.push(le.partBytes(k));
+check(U.toHex(U.sha256(U.concat(...cbors))) === L.sha256_of_bytes_parts_1_to_N_plus_400, 'large sha256 of parts');
 d = new U.Decoder();
 let missed = 0, k = 0;
 while (!d.isComplete()) {
@@ -117,7 +117,7 @@ fs.writeFileSync(__dirname + '/js_streams.json', JSON.stringify(out));
 
 // Rejects
 const good = b3.part(b3.seqLen + 2);
-const bad = [good.slice(0, -1), good.replace('/r', '/'), good.replace(/-\d+\//, '-1/'), 'ur:bytes/r0-5/aaaa', 'hello'];
+const bad = [good.slice(0, -1), good.replace('/r/', '/'), good.replace('/r/', '/r5-9/'), good.replace('/r/', '/s/'), 'ur:bytes/r/aaaa', 'hello'];
 for (const p of bad) check(!new U.Decoder().receivePart(p).ok, 'reject ' + p.slice(0, 30));
 const dl = new U.Decoder();
 check(dl.receivePart(good).ok && !dl.receivePart(good).ok, 'duplicate repair part rejected');

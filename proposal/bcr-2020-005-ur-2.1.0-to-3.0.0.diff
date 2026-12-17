@@ -1,5 +1,5 @@
 --- bcr-2020-005-ur.md (Version 2.1.0, Aug 21, 2023)
-+++ bcr-2020-005-ur.md (Version 3.0.0, proposed Dec 14, 2026)
++++ bcr-2020-005-ur.md (Version 3.0.0, proposed Dec 16, 2026)
 @@ -7,8 +7,9 @@
  **© 2020 Blockchain Commons**
  
@@ -7,12 +7,17 @@
 -Version: 2.1.0<br/>
 -Revised: Aug 21, 2023
 +Version: 3.0.0 (proposed)<br/>
-+Revised: Dec 14, 2026<br/>
++Revised: Dec 16, 2026<br/>
 +Proposed 3.0.0 changes: Stan Reeves. Draft, not adopted by Blockchain Commons.
  
  ---
  
-@@ -45,6 +46,7 @@
+@@ -41,10 +42,11 @@
+ * Avoid the use of QR code binary mode to support transparency and wide compatibility with QR code reader libraries.
+ * Use the alphanumeric QR code mode for efficiency.
+ * Be case agnostic, allowing use of all upper case letters (for QR code transport) or all lower case letters (canonical for display and URIs.)
+-* Include a CRC-32 checksum of the entire message in each part to tie them together and ensure the transmitted message has been reconstructed.
++* Include a CRC-32 checksum of the entire message to tie the parts together and ensure the transmitted message has been reconstructed: in each part (version 2), or in the framed message, with its first byte in each part (version 3).
  * Each single part should also be a valid URI and not require escaping (e.g. percent-encoding) of any of its characters.
  * Support the addition of structure in the binary data.
  * Support transmitting an arbitrary amount of data both as a minimal, finite sequence of parts *and* as an indefinite sequence of parts using a "rateless encoding". Our architecture for this is described in the [Multipart UR (MUR) Implementation Guide](bcr-2024-001-multipart-ur.md).
@@ -31,7 +36,7 @@
  
  [URDemo](https://github.com/blockchaincommons/URDemo) provides an interactive demonstration of single and multi-part encoding and decoding using URKit under iOS. There are also two videos of this demonstration available:
  
-@@ -81,6 +84,15 @@
+@@ -81,17 +84,28 @@
  part
  : Refers to one of a set of multi-part URs that together convey the message.
  
@@ -39,7 +44,7 @@
 +: A multi-part UR whose `seq` path component is `<seqNum>-<seqLen>`. Its fragment is encoded in Bytewords.
 +
 +UR3 part
-+: A multi-part UR whose `seq` path component is `r<partNum>-<seqLen>`. Its fragment is encoded in Base32.
++: A multi-part UR whose `seq` path component is `r`. Its part number, part count, and fragment are encoded in Base32.
 +
 +UR3 stream
 +: A sequence of parts that conveys one message in UR3 parts. It contains no version 2 parts.
@@ -47,7 +52,9 @@
  ### Deterministic CBOR
  
  At the binary level, the goal of adding structure is accomplished by specifying the message in [Gordian Deterministic CBOR (dCBOR)](https://datatracker.ietf.org/doc/draft-mcnally-deterministic-cbor/), which is an application profile of [Concise Binary Object Representation (CBOR)](https://tools.ietf.org/html/rfc7049).
-@@ -89,9 +101,11 @@
+ 
+-All binary sequences encoded according to this specification MUST be valid dCBOR. Such a dCBOR-encoded payload is henceforth referred to as a *message*. All further references to CBOR in this document refer to dCBOR.
++All messages encoded according to this specification MUST be valid dCBOR, and so must version 2 parts. Such a dCBOR-encoded payload is henceforth referred to as a *message*. UR3 parts are not CBOR: they have the fixed binary layout given in the [UR Version 3 Multipart Implementation Guide](bcr-2026-xxx-ur3-multipart.md). All further references to CBOR in this document refer to dCBOR.
  
  CBOR has many desirable traits, including being self-describing, fast to encode and decode, and minimal implementation complexity.
  
@@ -79,25 +86,25 @@
 +Version 3 adds a second form of multi-part UR, the UR3 part:
 +
 +```
-+ur:<type>/r<partNum>-<seqLen>/<fragment>
++ur:<type>/r/<payload>
 +```
 +
-+For example:
++For example, the first data part and the first repair part of a nine-part message:
 +
 +```
-+ur:bytes/r1-9/qyaqsgibamno3ifoonmb4wibaciw5rs4656k35k427443inbamacnxouf2ifw55nynxaaaocxsu4g
-+ur:bytes/r10-9/qyfasgibamno3ifoonmb4ust7fhytjqx5kdjcvrwnn55lnjwsm6eq7idh62qyhp7gvnxmakijj37g
++ur:bytes/r/aaaqacpnaaaaca7nucxhgwibaciw5rs4656k35k427443inbamacnxoujm4ikdi
++ur:bytes/r/aafaacpn2ucd5cry4hkpe3lb4hkpfjfs7lubqeggijz2mtizhktukkwn33hbbta
 +```
 +
-+`partNum` is the 1-based number of the part, and `seqLen` is the number of fragments, as in version 2. The leading `r` distinguishes a UR3 part: no `seq` component of version 2 contains a letter, so a decoder can tell the two forms apart before decoding the fragment. In a UR3 part, `fragment` is the Base32 encoding of the part's CBOR structure and its CRC-32.
++The `seq` component `r` distinguishes a UR3 part: no `seq` component of version 2 contains a letter, so a decoder can tell the two forms apart before decoding the payload. The letter also names the code; a later specification can define another code with another letter. The payload is the Base32 encoding of a 5-byte header, the part's data, and a CRC-32. The header holds the 1-based part number, the number of fragments `seqLen`, and a one-byte stream ID taken from the message checksum. Before it is fragmented, the message is *framed*: its length and CRC-32 checksum are put in front of it, so they are recovered with the message and need not be repeated in every part.
 +
-+A UR3 stream is UR3 parts `1`, `2`, `3`, and so on, indefinitely. Parts `1` through `seqLen` are the message's fragments, as in the fixed-rate approach. Every later part is a Reed-Solomon combination of every fragment. Any `seqLen` distinct parts reconstruct the message exactly, whichever parts were missed, in whatever order the rest arrived, and wherever in the stream the receiver began.
++A UR3 stream is UR3 parts `1`, `2`, `3`, and so on. Parts `1` through `seqLen` are the fragments of the framed message, as in the fixed-rate approach. Every later part is a Reed-Solomon combination of every fragment. Any `seqLen` distinct parts reconstruct the message exactly, whichever parts were missed, in whatever order the rest arrived, and wherever in the stream the receiver began.
 +
-+A message that fits in a single fragment is sent as a single-part UR, encoded in Bytewords, exactly as in version 2.
++A message no longer than the maximum fragment length is sent as a single-part UR, encoded in Bytewords, exactly as in version 2.
 +
 +A version 2 decoder can read nothing in a UR3 stream, and the sender of an animated QR code cannot learn whether the receiver finished. Therefore:
 +
-+* An encoder MUST NOT send a UR3 stream unless it knows the receiver supports version 3, either because it has been configured to, or because the message it is answering arrived as a UR3 stream. Otherwise it MUST send a version 2 stream.
++* An encoder MUST NOT send a UR3 stream unless it knows the receiver supports version 3, either because it has been configured to, or because the message it is answering arrived as a UR3 stream. Otherwise it MUST send a version 2 stream. An encoder that sends a UR3 stream where it expects a reply MUST be able to read a UR3 reply.
 +* A version 3 decoder MUST also read single-part URs and version 2 streams.
 +
 +For all the details, see the [UR Version 3 Multipart Implementation Guide](./bcr-2026-xxx-ur3-multipart.md).
@@ -112,15 +119,15 @@
 +
 +#### Why is this version 3?
 +
-+Version 2.0 replaced the version 1 part format: no version 1 decoder could read any version 2 part. A version 2 decoder likewise can read no part of a UR3 stream, including the parts that carry fragments unchanged, so this is a major version.
++Version 2.0 replaced the version 1 part format: no version 1 decoder could read any version 2 part. A version 2 decoder likewise can read no part of a UR3 stream, so this is a major version.
 +
-+An earlier draft of this proposal was a minor version, 2.2. It began each stream with the version 2 fixed-rate parts and added Reed-Solomon parts after them. That kept a version 2 receiver working only if it read every fixed-rate part in the first pass. Animations start before the reader is in place, so the first frames are often missed, and such a receiver could use nothing that came after them. Since the stream fails old receivers in practice anyway, version 3 makes the break explicit, negotiates it, and uses it to adopt a denser encoding.
++An earlier draft of this proposal was a minor version, 2.2. It began each stream with the version 2 fixed-rate parts and added Reed-Solomon parts after them. That kept a version 2 receiver working only if it read every fixed-rate part in the first pass. Animations start before the reader is in place, so the first frames are often missed, and such a receiver could use nothing that came after them. Since the stream fails old receivers in practice anyway, version 3 makes the break explicit, negotiates it, and uses it to adopt a denser encoding and a smaller part header.
 +
 +Version 3 is not a replacement in the sense that version 2 was. Single-part URs are unchanged, and version 2 multi-part URs remain the form sent to any receiver not known to support version 3.
 +
 +#### Why Base32 for UR3 parts, and not Bytewords?
 +
-+Bytewords is designed to be read aloud and written down. Nobody reads the frames of an animated QR code, and in the alphanumeric QR mode Base32 carries about 25% more of the message per code. Every decoder that reads a UR3 part is new code, so the change of encoding costs no compatibility that the new part format has not already given up. Single-part URs, which people do copy and compare, keep Bytewords.
++Bytewords is designed to be read aloud and written down. Nobody reads the frames of an animated QR code, and in the alphanumeric QR mode Base32 carries five bytes in eight characters where Bytewords carries four. Every decoder that reads a UR3 part is new code, so the change of encoding costs no compatibility that the new part format has not already given up. Single-part URs, which people do copy and compare, keep Bytewords.
 +
 +#### Why not use the QR code binary mode for UR3 parts?
 +

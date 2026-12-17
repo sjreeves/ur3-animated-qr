@@ -11,19 +11,16 @@ V = {}
 V["base32"] = [[raw.hex(), ur3.base32_encode(raw)] for raw in
                (b"", b"f", b"fo", b"foo", b"foob", b"fooba", b"foobar")]
 
-V["points"] = {"seqLen": 9, "parts": [1, 9, 10, 11, 65536, 65537],
-               "points": [ur3.part_point(k, 9) for k in (1, 9, 10, 11, 65536, 65537)]}
-
 # The bc-ur message: CBOR byte string of makeMessage(256), maxFragmentLen 30.
 msg = bytes([0x59, 0x01, 0x00]) + base.make_message(256)
 enc = ur3.Encoder("bytes", msg, 30)
 n = enc.seq_len
 V["small"] = {
     "message_cbor_sha256": hashlib.sha256(msg).hexdigest(),
-    "seqLen": n, "fragmentLen": enc.fragment_len, "symbolLen": ur3.symbol_length(enc.fragment_len),
-    "checksum": enc.checksum,
-    "part_1_cbor_hex": enc.part_cbor(1).hex(),
-    "part_10_cbor_hex": enc.part_cbor(10).hex(),
+    "seqLen": n, "fragmentLen": enc.fragment_len, "checksum": enc.checksum, "streamID": enc.stream_id,
+    "prefix_hex": ur3.frame_message(msg)[:8].hex(),
+    "part_1_bytes_hex": enc.part_bytes(1).hex(),
+    "part_10_bytes_hex": enc.part_bytes(10).hex(),
     "stream_first_12": [enc.next_part() for _ in range(12)],
 }
 assert enc.part_data(10) == base.repair_data(enc.fragments, 1)
@@ -41,8 +38,8 @@ N = enc2.seq_len
 V["large"] = {
     "seqLen": N, "fragmentLen": enc2.fragment_len, "checksum": enc2.checksum,
     "part_1": enc2.part(1), "part_N_plus_1": enc2.part(N + 1), "part_N_plus_400": enc2.part(N + 400),
-    "sha256_of_cbor_parts_1_to_N_plus_400": hashlib.sha256(
-        b"".join(enc2.part_cbor(k) for k in range(1, N + 401))).hexdigest(),
+    "sha256_of_bytes_parts_1_to_N_plus_400": hashlib.sha256(
+        b"".join(enc2.part_bytes(k) for k in range(1, N + 401))).hexdigest(),
 }
 d = ur3.Decoder()
 missing = 0
@@ -57,5 +54,5 @@ assert d.result == big and k - N == missing
 V["large"]["decode_every_7th_missing"] = {"missing": missing, "last_part": k}
 
 json.dump(V, open("test-vectors-ur3.json", "w"), indent=1)
-print("points", V["points"]["points"], "small", n, enc.fragment_len, "large", N, "missing", missing)
+print("small", n, enc.fragment_len, "streamID", enc.stream_id, "large", N, enc2.fragment_len, "missing", missing)
 print("\n".join(V["small"]["stream_first_12"][8:]))

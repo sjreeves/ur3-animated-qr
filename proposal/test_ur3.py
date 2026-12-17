@@ -53,7 +53,7 @@ def test_base32_round_trip():
 
 
 def test_payload_checksum():
-    text = ur3.payload_encode(b"\x86\x01\x02\x03\x04\x41\x00\x01")
+    text = ur3.payload_encode(bytes([0, 1, 0, 9, 0x2a]) + bytes(30))
     raw = bytearray(ur3.base32_decode(text))
     raw[2] ^= 1
     try:
@@ -73,13 +73,26 @@ def test_single_part_unchanged():
 
 
 def test_part_shape_and_qr_alphanumeric():
-    enc = ur3.Encoder("crypto-psbt", message(500), 60)
+    enc = ur3.Encoder("psbt", message(500), 60)
+    assert enc.fragment_len % 2 == 0
     for k in (1, enc.seq_len, enc.seq_len + 1, 5 * enc.seq_len):
         p = enc.part(k)
-        assert re.fullmatch(r"ur:crypto-psbt/r%d-%d/[a-z2-7]+" % (k, enc.seq_len), p), p
+        assert re.fullmatch(r"ur:psbt/r/[a-z2-7]+", p), p
         assert re.fullmatch(r"[0-9A-Z $%*+\-./:]+", p.upper())   # QR alphanumeric character set
+        body = ur3.payload_decode(p.split("/")[2])
+        assert int.from_bytes(body[0:2], "big") == k and int.from_bytes(body[2:4], "big") == enc.seq_len
+        assert body[4] == enc.checksum >> 24 and len(body) == 5 + enc.fragment_len
         d = ur3.Decoder()
         assert d.receive_part(p.upper())                          # case-insensitive
+
+
+def test_framing():
+    msg = message(500)
+    enc = ur3.Encoder("bytes", msg, 60)
+    framed = b"".join(enc.fragments)
+    assert framed[:4] == len(msg).to_bytes(4, "big") and framed[4:8] == enc.checksum.to_bytes(4, "big")
+    assert framed[8:8 + len(msg)] == msg and not any(framed[8 + len(msg):])
+    assert len(framed) == enc.seq_len * enc.fragment_len
 
 
 def test_any_seq_len_parts_decode():
@@ -112,16 +125,21 @@ def test_losses_complete_after_seq_len_parts():
         assert d.result == msg and received == n, (trial, received, n)
 
 
-def test_point_wraparound():
+def test_part_number_wraps():
     enc = ur3.Encoder("bytes", message(28), 10)
     n = enc.seq_len
-    k1 = n + 1
-    k2 = k1 + (65536 - n)
-    assert ur3.part_point(k1, n) == ur3.part_point(k2, n) == n
-    assert enc.part_data(k1) == enc.part_data(k2)
+    enc.part_num = 65534
+    assert enc.next_part() == enc.part(65535)
+    assert enc.next_part() == enc.part(n + 1)               # after 65535, the repair parts start again
+    try:
+        enc.part(65536)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("part 65536 encoded")
     d = ur3.Decoder()
-    assert d.receive_part(enc.part(k1))
-    assert not d.receive_part(enc.part(k2))                # same row, ignored
+    assert d.receive_part(enc.part(n + 1))
+    assert not d.receive_part(enc.part(n + 1))              # same row, ignored
 
 
 def test_reads_version_2_streams():
@@ -138,14 +156,13 @@ def test_reads_version_2_streams():
     assert d.result == msg
 
 
-def test_version_2_and_3_parts_of_one_message_combine():
+def test_one_stream_kind_per_decoder():
     msg = message(900)
-    new = ur3.Encoder("bytes", msg, 100)
-    n = new.seq_len
-    parts = [base.Encoder("bytes", msg, 100).data_or_mixed_part(k) for k in range(1, n // 2 + 1)]
-    parts += [new.part(n + r) for r in range(1, n - n // 2 + 1)]
-    d, used = decode_all(parts)
-    assert d.result == msg and used == n
+    new, old = ur3.Encoder("bytes", msg, 100), base.Encoder("bytes", msg, 100)
+    d = ur3.Decoder()
+    assert d.receive_part(new.part(1)) and not d.receive_part(old.data_or_mixed_part(1))
+    d = ur3.Decoder()
+    assert d.receive_part(old.data_or_mixed_part(1)) and not d.receive_part(new.part(1))
 
 
 def test_rejects():
@@ -153,30 +170,48 @@ def test_rejects():
     enc = ur3.Encoder("bytes", msg, 60)
     n = enc.seq_len
     good = enc.part(n + 2)
-    comps = good.split("/")
+    body = enc.part_bytes(n + 2)
+    def with_header(num, seq):
+        return "ur:bytes/r/" + ur3.payload_encode(num.to_bytes(2, "big") + seq.to_bytes(2, "big") + body[4:])
     bad = [
-        "ur:bytes/r0-%d/%s" % (n, comps[2]),                       # part number 0
-        "ur:bytes/r%d-%d/%s" % (n + 3, n, comps[2]),                # path disagrees with CBOR
-        "ur:bytes/r%d-1/%s" % (n + 2, comps[2]),                    # seqLen 1
+        with_header(0, n),                                          # part number 0
+        with_header(n + 2, 1),                                      # seqLen 1
+        with_header(n + 2, 32769),                                  # seqLen above the limit
+        "ur:bytes/r/" + ur3.payload_encode(body + b"\x00"),          # odd data length
+        "ur:bytes/r%d-%d/%s" % (n + 2, n, good.split("/")[2]),      # old-style seq component
+        "ur:bytes/s/" + good.split("/")[2],                         # another code letter
         good[:-1],                                                   # truncated payload
         good[:-1] + ("a" if good[-1] != "a" else "b"),              # changed last character
-        "ur:bytes/r%d-%d/%s" % (n + 2, n, base.bytewords_encode(enc.part_cbor(n + 2))),  # Bytewords payload
+        "ur:bytes/r/" + base.bytewords_encode(body),                 # Bytewords payload
     ]
     for p in bad:
         d = ur3.Decoder()
         assert not d.receive_part(p), p
-    # A part of another type or another message is ignored once the decoder has locked.
+    # A part of another type, part count, fragment length, or stream ID is ignored once the decoder has locked.
     d = ur3.Decoder()
     assert d.receive_part(good)
     assert not d.receive_part(ur3.Encoder("psbt", msg, 60).part(1))
-    assert not d.receive_part(ur3.Encoder("bytes", message(501), 60).part(1))
-    # Odd fragment length: a data part whose pad byte is nonzero is rejected.
-    enc = ur3.Encoder("bytes", message(97), 11, min_fragment_len=11)
-    assert enc.fragment_len % 2 == 1
-    f = base.decode_part_cbor(enc.part_cbor(1))
-    f[4] = f[4][:-1] + b"\x01"
-    p = "ur:bytes/r1-%d/%s" % (enc.seq_len, ur3.payload_encode(base.encode_part_cbor(f)))
-    assert not ur3.Decoder().receive_part(p)
+    assert not d.receive_part(ur3.Encoder("bytes", message(900), 60).part(1))
+    assert not d.receive_part(ur3.Encoder("bytes", msg, 40).part(1))
+    other = ur3.Encoder("bytes", message(500, seed="other"), 60)
+    assert other.seq_len == n and other.stream_id != enc.stream_id
+    assert not d.receive_part(other.part(1))
+
+
+def test_stream_id_collision_caught_at_end():
+    """Two messages whose parts look alike (same part count, length, and stream ID) end in an error, not a wrong result."""
+    msg, k = message(500), 0
+    enc = ur3.Encoder("bytes", msg, 60)
+    while True:
+        other = ur3.Encoder("bytes", message(500, seed="c%d" % k), 60)
+        if other.stream_id == enc.stream_id:
+            break
+        k += 1
+    n = enc.seq_len
+    d = ur3.Decoder()
+    for j in range(1, n + 1):
+        d.receive_part((other if j == 2 else enc).part(j))
+    assert d.result is None and d.error is not None
 
 
 def test_seq_len_limit():

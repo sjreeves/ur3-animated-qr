@@ -27,11 +27,11 @@ The [Multipart UR (MUR) Implementation Guide](bcr-2024-001-multipart-ur.md) desc
 
 A Reed-Solomon code of the kind used here is *maximum distance separable* (MDS): any `seqLen` distinct parts determine the message exactly. With an LT fountain the number of parts needed is a random variable that runs above `seqLen`; with UR3 parts it is `seqLen`, every time, whichever parts were missed and wherever the reader started. The code is also *systematic*: its first `seqLen` parts carry the fragments themselves, so a reader that catches all of them needs no arithmetic at all.
 
-UR3 parts are written in Base32 rather than Bytewords. In the alphanumeric mode of a QR code, that carries about 25% more of the message per code.
+UR3 parts are written in Base32 rather than Bytewords and carry a small fixed header: 5 bytes and a CRC-32, against about 17 bytes of CBOR fields and a CRC-32 in version 2. In the alphanumeric mode of a QR code, the two together carry 28% to 70% more of the message per code, most in the small codes that small signing devices show ([Capacity](#capacity)).
 
 ### Scope
 
-This document specifies the binary and textual form of UR3 parts, the arithmetic that produces them, and the behavior of encoders and decoders that use them. It changes nothing in BCR-2024-001. Single-part URs and version 2 multipart URs are unchanged, and a version 3 decoder reads them exactly as before. The fragment length, the fragmentation of the message, and the CRC-32 message checksum are used exactly as BCR-2024-001 specifies them.
+This document specifies the binary and textual form of UR3 parts, the arithmetic that produces them, and the behavior of encoders and decoders that use them. It changes nothing in BCR-2024-001. Single-part URs and version 2 multipart URs are unchanged, and a version 3 decoder reads them exactly as before. UR3 uses the CRC-32 of BCR-2024-001 for the message checksum and for every part, and its partition of a message into fragments. It differs in what it fragments: a *framed message* that carries the message length and checksum, so that those need not be repeated in every part.
 
 ### How to Read This Document
 
@@ -40,7 +40,13 @@ As with the MUR guide, read it from top to bottom once, then use it as a referen
 ### Terminology
 
 **UR3 part**
-: A multipart UR whose `seq` path component begins with `r`. Every part of a UR3 stream is a UR3 part.
+: A multipart UR whose `seq` path component is `r`. Every part of a UR3 stream is a UR3 part.
+
+**framed message**
+: The message with its length and CRC-32 in front of it, 8 bytes in all ([Framing](#framing)). UR3 fragments the framed message, not the message.
+
+**stream ID**
+: One byte in every UR3 part, the first byte of the message's CRC-32, that tells parts of different messages apart before the message is known.
 
 **data part**
 : A UR3 part whose `partNum` is in `1...seqLen`. It carries exactly one fragment.
@@ -55,7 +61,7 @@ As with the MUR guide, read it from top to bottom once, then use it as a referen
 : A 16-bit unit of a fragment, the unit the Reed-Solomon arithmetic works on.
 
 **point**
-: The field element that identifies a UR3 part in the code. No two parts of one message share a point until the points cycle, after more than 32,768 repair parts.
+: The field element that identifies a UR3 part in the code: `partNum − 1`. Part numbers run from 1 to 65,535, so no two parts of one stream share a point until the encoder starts the repair parts again after part 65,535.
 
 ### Requirements
 
@@ -126,22 +132,22 @@ The practical ceiling then becomes the camera. If the screen changes while a cam
 
 ### Capacity
 
-URs use the alphanumeric mode of QR codes, which has 45 characters and packs two of them into 11 bits. Bytewords (minimal style) spends two letters on every byte; Base32 spends eight characters on every five bytes. The table below gives, for common QR versions at error-correction levels L and M, the largest fragment whose whole part fits in one code, upper case, in alphanumeric mode, with the headers of a large message (`crypto-psbt`, part 1,234 of 2,000, a 60,000-byte message). Byte mode, which URs do not use, is shown for reference. So is a BBQr part in its Base32 encoding: its 8-character header is shorter than a UR3 header, and every part but the last carries a whole number of 5-byte groups. The measurement is `capacity.py`, using the segno QR encoder.
+URs use the alphanumeric mode of QR codes, which has 45 characters and packs two of them into 11 bits. Bytewords (minimal style) spends two letters on every byte; Base32 spends eight characters on every five bytes. The table below gives, for common QR versions at error-correction levels L and M, the largest fragment whose whole part fits in one code, upper case, in alphanumeric mode, with the headers of a large message (type `psbt`, part 1,234 of 2,000, a 60,000-byte message; a UR3 part's header has fixed-width fields and does not depend on these numbers). Byte mode, which URs do not use, is shown for reference. So is a BBQr part in its Base32 encoding: its 8-character header is shorter than a UR3 header because it has no checksum, and every part but the last carries a whole number of 5-byte groups. UR3 fragments have even length, so the UR3 column is always even. The measurement is `capacity.py`, using the segno QR encoder.
 
 | QR version | Error correction | Byte mode, for reference (bytes) | Version 2 fragment, Bytewords (bytes) | UR3 fragment, Base32 (bytes) | Gain | BBQr part, Base32 (bytes) | Parts for 20 KB, version 2 / UR3 / BBQr |
 |---:|:---:|---:|---:|---:|---:|---:|---:|
-| 6 | L | 134 | 64 | 82 | +28% | 115 | 313 / 244 / 174 |
-| 6 | M | 106 | 43 | 58 | +35% | 90 | 466 / 345 / 223 |
-| 10 | L | 271 | 164 | 208 | +27% | 240 | 122 / 97 / 84 |
-| 10 | M | 213 | 122 | 156 | +28% | 185 | 164 / 129 / 109 |
-| 15 | L | 520 | 344 | 434 | +26% | 465 | 59 / 47 / 44 |
-| 15 | M | 412 | 265 | 334 | +26% | 370 | 76 / 60 / 55 |
-| 20 | L | 858 | 590 | 740 | +25% | 775 | 34 / 28 / 26 |
-| 20 | M | 666 | 450 | 566 | +26% | 600 | 45 / 36 / 34 |
-| 25 | L | 1,273 | 892 | 1,118 | +25% | 1,150 | 23 / 18 / 18 |
-| 25 | M | 997 | 691 | 866 | +25% | 900 | 29 / 24 / 23 |
+| 6 | L | 134 | 67 | 106 | +58% | 115 | 299 / 189 / 174 |
+| 6 | M | 106 | 47 | 80 | +70% | 90 | 426 / 251 / 223 |
+| 10 | L | 271 | 167 | 230 | +38% | 240 | 120 / 87 / 84 |
+| 10 | M | 213 | 125 | 178 | +42% | 185 | 160 / 113 / 109 |
+| 15 | L | 520 | 348 | 458 | +32% | 465 | 58 / 44 / 44 |
+| 15 | M | 412 | 269 | 358 | +33% | 370 | 75 / 56 / 55 |
+| 20 | L | 858 | 593 | 764 | +29% | 775 | 34 / 27 / 26 |
+| 20 | M | 666 | 454 | 590 | +30% | 600 | 45 / 34 / 34 |
+| 25 | L | 1,273 | 895 | 1,142 | +28% | 1,150 | 23 / 18 / 18 |
+| 25 | M | 997 | 694 | 890 | +28% | 900 | 29 / 23 / 23 |
 
-The gain multiplies the gains above. For a 20 KB message in version 10 QR codes at level L, read from the start, and using the 100-part means above: at a 90% read rate a version 2 LT stream needs about 155 frames and a UR3 stream about 108, 31% fewer; at 70%, about 229 against 139, 40% fewer.
+The gain multiplies the gains above. For a 20 KB message in version 10 QR codes at level L, read from the start, and using the 100-part means above: at a 90% read rate a version 2 LT stream needs about 152 frames and a UR3 stream about 97, 37% fewer; at 70%, about 226 against 124, 45% fewer.
 
 ### Computational Cost
 
@@ -198,8 +204,6 @@ UR3 parts are computed in the finite field with 65,536 elements, GF(2^16), built
 ```python
 GF_POLY = 0x1100B        # x^16 + x^12 + x^3 + x + 1, primitive
 GF_ORDER = 65535
-MAX_REPAIR_SEQ_LEN = 32768
-CODE_ID = 1
 
 GF_EXP = array("H", bytes(2 * 2 * GF_ORDER))
 GF_LOG = array("H", bytes(2 * 65536))
@@ -241,9 +245,52 @@ assert cauchy(9, 1) == 0xEE06
 assert cauchy(9, 8) == 0x0001
 ```
 
-### Symbols
+### Framing
 
-Each fragment is read as a sequence of big-endian 16-bit symbols. If the fragment length is odd, one zero byte is appended. Every UR3 part therefore carries the same number of bytes of data, the *symbol length*: the fragment length rounded up to an even number. In a data part, that is the fragment followed, when the fragment length is odd, by one zero byte.
+Before it is fragmented, the message is *framed*: its length and its CRC-32 checksum, each 4 bytes big-endian, are put in front of it.
+
+```
+framed = messageLen (4 bytes) ‖ checksum (4 bytes) ‖ message
+```
+
+`checksum` is the CRC-32 of BCR-2024-001, computed over the message. The framed message is protected by the code like the rest of the data, so any `seqLen` parts recover the length and checksum along with the message, and no part needs to repeat them.
+
+```python
+def frame_message(message):
+    """The framed message: messageLen and the message's CRC-32 (4 bytes each, big-endian), then the message."""
+    return len(message).to_bytes(4, "big") + base.crc32(message).to_bytes(4, "big") + bytes(message)
+```
+
+The *stream ID* is the first byte of `checksum`. Every part carries it, so a decoder can set aside a part of another message before it knows either message. A part of a different message has the same stream ID one time in 256; the checksum, recovered at the end, catches that case.
+
+```python
+def stream_id(checksum):
+    """The stream ID: the first byte of the message's CRC-32."""
+    return checksum >> 24
+```
+
+### Fragments and Symbols
+
+The framed message is partitioned into `seqLen` fragments exactly as BCR-2024-001 partitions a message, with the last fragment padded with zero bytes. The fragment length is always even, so that each fragment is a whole number of 16-bit symbols:
+
+```
+hi          = maxFragmentLen rounded down to an even number (at least 2)
+count       = ceil(framedLen / hi)
+fragmentLen = ceil(framedLen / count), rounded up to an even number
+seqLen      = ceil(framedLen / fragmentLen)
+```
+
+This splits the framed message into as few fragments of at most `maxFragmentLen` bytes as possible, shared as evenly as an even length allows. Each fragment is read as a sequence of big-endian 16-bit symbols.
+
+```python
+def fragment_length(framed_len, max_fragment_len):
+    """The fewest fragments of at most max_fragment_len bytes (rounded down to even), with the framed
+    message shared evenly among them and the length rounded up to even."""
+    hi = max(2, max_fragment_len - max_fragment_len % 2)
+    count = -(-framed_len // hi)
+    f = -(-framed_len // count)
+    return f + f % 2
+```
 
 ```python
 def to_symbols(data):
@@ -253,31 +300,21 @@ def to_symbols(data):
     return array("H", [(data[k] << 8) | data[k + 1] for k in range(0, len(data), 2)])
 ```
 
-```python
-def symbol_length(fragment_len):
-    """Bytes of data in every UR3 part: the fragment length rounded up to even."""
-    return fragment_len + fragment_len % 2
-```
-
 ### Points
 
 UR3 part `partNum` has point
 
 ```
-x = partNum − 1                                           if partNum ≤ seqLen
-x = seqLen + ((partNum − 1 − seqLen) mod (65536 − seqLen))  otherwise
+x = partNum − 1
 ```
 
-So data part `partNum` has the point of fragment `i = partNum − 1`, and repair points start just above the last fragment point and cycle only after `65536 − seqLen` repair parts. UR3 is defined only for messages with `seqLen` ≤ 32,768, which guarantees at least `seqLen` distinct repair points.
+So data part `partNum` has the point of fragment `i = partNum − 1`, and repair points start just above the last fragment point. Part numbers run from 1 to 65,535, so a stream has `65,535 − seqLen` distinct repair parts before its points repeat. UR3 is defined only for messages with `seqLen` ≤ 32,768, which leaves at least 32,767 repair parts.
 
 ```python
 def part_point(part_num, seq_len):
-    """Evaluation point of UR3 part part_num (1-based): k - 1 for data parts;
-    repair parts continue upward from seq_len and cycle after 65536 - seq_len of them."""
-    k = part_num - 1
-    if k < seq_len:
-        return k
-    return seq_len + (k - seq_len) % (65536 - seq_len)
+    """Evaluation point of UR3 part part_num (1 to 65535): part_num - 1. Data parts
+    1..seq_len have the fragment points 0..seq_len - 1; repair parts have the points above."""
+    return part_num - 1
 ```
 
 ### Cauchy Coefficients
@@ -298,13 +335,12 @@ def cauchy(x, y):
 
 ### Part Data
 
-The data of a data part is its fragment, padded to the symbol length. Symbol `k` of the data of repair part `partNum` is the sum over every fragment `i` of `c(x, i) × symbol k of fragment i`, where `x` is the part's point. The reference computes repair data by the repair part's index after the data parts, `repairNum = partNum − seqLen`; the point is the same.
+The data of a data part is its fragment. Symbol `k` of the data of repair part `partNum` is the sum over every fragment `i` of `c(x, i) × symbol k of fragment i`, where `x` is the part's point. Every part therefore carries exactly `fragmentLen` bytes of data. The reference computes repair data by the repair part's index after the data parts, `repairNum = partNum − seqLen`; the point is the same.
 
 ```python
 def part_data(self, part_num):
     if part_num <= self.seq_len:
-        frag = self.fragments[part_num - 1]
-        return frag + bytes(symbol_length(self.fragment_len) - self.fragment_len)
+        return self.fragments[part_num - 1]
     return base.repair_data(self.fragments, part_num - self.seq_len)
 ```
 
@@ -341,34 +377,35 @@ def repair_data(fragments, repair_num):
 
 ### Part Serialization
 
-A UR3 part is serialized as a CBOR array of six elements, written in [CDDL](https://tools.ietf.org/html/rfc8610):
+A UR3 part is five header bytes followed by its data, all big-endian:
 
+| Bytes | Field | Range |
+|---|---|---|
+| 2 | `partNum` | 1 to 65,535 |
+| 2 | `seqLen` | 2 to 32,768 |
+| 1 | `streamID` | the first byte of the message's CRC-32 |
+| `fragmentLen` | `data` | the part data above |
+
+The fields are fixed-width rather than CBOR because they are few and fixed and nothing hashes or signs them; CBOR's type and length markers would cost about 12 more characters in every frame ([Q&A](#why-fixed-fields-and-not-a-cbor-array)). The message length and checksum are not in the part: they are in the framed message.
+
+```python
+def part_bytes(self, part_num):
+    """The part's header and data, before the CRC-32 and Base32."""
+    if not 1 <= part_num <= MAX_PART_NUM:
+        raise ValueError("part number out of range")
+    return (part_num.to_bytes(2, "big") + self.seq_len.to_bytes(2, "big") + bytes([self.stream_id])
+            + self.part_data(part_num))
 ```
-ur3-part = [
-	uint32 partNum,
-	uint seqLen,
-	uint messageLen,
-	uint32 checksum,
-	bytes data,
-	uint codeID
-]
-```
-
-* `partNum` is the part's 1-based number. `seqLen`, `messageLen`, and `checksum` have the meanings and encodings that BCR-2024-001 gives them.
-* `data` is the part data above, exactly the symbol length.
-* `codeID` MUST be `1`, which identifies the code in this document. A decoder MUST ignore a part with any other `codeID`.
-
-The sixth element keeps UR3 parts distinct from fixed-rate and mixed parts, which are five-element arrays, on channels that carry parts in binary form rather than as URs.
 
 ### Base32
 
-The text of a UR3 part is the Base32 encoding of the CBOR array followed by its CRC-32. Base32 is the encoding of [RFC 4648](https://www.rfc-editor.org/rfc/rfc4648) section 6, with these rules:
+The text of a UR3 part is the Base32 encoding of its bytes followed by their CRC-32. Base32 is the encoding of [RFC 4648](https://www.rfc-editor.org/rfc/rfc4648) section 6, with these rules:
 
 * The alphabet is `A`–`Z` followed by `2`–`7`. Every character is in the QR alphanumeric set and none needs escaping in a URI.
 * There are no padding characters.
 * The canonical form is lower case, as for the rest of a UR. A QR code carries the whole UR in upper case.
 * A decoder MUST accept either case and MUST reject text that is not canonical: a character outside the alphabet, a length that no byte string encodes to (1, 3, or 6 modulo 8), or nonzero bits after the last whole byte. Every byte string therefore has exactly one text.
-* The CRC-32 is the one Bytewords uses, computed over the CBOR array and appended as four bytes, big-endian, before encoding. A decoder MUST reject a part whose CRC-32 does not match.
+* The CRC-32 is the one Bytewords uses, computed over the header and data and appended as four bytes, big-endian, before encoding. A decoder MUST reject a part whose CRC-32 does not match.
 
 ```python
 def base32_encode(data):
@@ -409,19 +446,20 @@ def base32_decode(text):
 ```
 
 ```python
-def payload_encode(cbor):
-    return base32_encode(cbor + base.crc32(cbor).to_bytes(4, "big"))
+def payload_encode(body):
+    """Base32 of the part's bytes followed by their CRC-32, big-endian."""
+    return base32_encode(body + base.crc32(body).to_bytes(4, "big"))
 ```
 
 ```python
 def payload_decode(text):
     raw = base32_decode(text)
-    if len(raw) < 5:
+    if len(raw) < HEADER_LEN + 2 + 4:
         raise ValueError("payload too short")
-    cbor, check = raw[:-4], raw[-4:]
-    if base.crc32(cbor).to_bytes(4, "big") != check:
+    body, check = raw[:-4], raw[-4:]
+    if base.crc32(body).to_bytes(4, "big") != check:
         raise ValueError("payload checksum mismatch")
-    return cbor
+    return body
 ```
 
 Test vectors, from RFC 4648 section 10 with the padding removed:
@@ -448,24 +486,26 @@ for bad in ["MZXW6Y", "MZ", "MY1"]:   # impossible length, nonzero trailing bits
 As a UR, a UR3 part is:
 
 ```
-ur:<type>/r<partNum>-<seqLen>/<payload>
+ur:<type>/r/<payload>
 ```
 
-where `<payload>` is the Base32 text above. `partNum` and `seqLen` in the `seq` component MUST equal the first two elements of the array. In a QR code the whole part is upper case, for example `UR:BYTES/R10-9/QYFASGIB…`, and is encoded in alphanumeric mode.
+where `<payload>` is the Base32 text above. The `seq` component is the single letter `r`, which names the code in this document: Cauchy Reed–Solomon over GF(2^16). A later specification can define another code with another letter. The part number and part count are in the payload, not the text, so a decoder decodes the payload of every part, and can show progress from the first one. In a QR code the whole part is upper case, for example `UR:BYTES/R/AAEQACPNOF6CFFI6…`, and is encoded in alphanumeric mode.
+
+A UR3 encoder SHOULD write the current name of the message's UR type: `psbt`, not `crypto-psbt`, as BCR-2020-006 recommends. A UR3 decoder MUST accept both names of a type. Every UR3 decoder is new code, so this costs nothing in compatibility, and it saves 7 characters per frame.
 
 ## 4. The Encoder
 
 ### Stream
 
-A UR3 stream is UR3 parts `1`, `2`, `3`, and so on, indefinitely: the `seqLen` data parts, then repair parts. An encoder SHOULD start at part 1 and, unless it loops a precomputed list ([Cost and Memory](#cost-and-memory)), SHOULD NOT repeat a part number while it has unused ones: every new part is new information to the receiver, and a repeated one is not. A UR3 stream contains no version 2 parts.
+A UR3 stream is UR3 parts `1`, `2`, `3`, and so on: the `seqLen` data parts, then repair parts. After part 65,535 the encoder continues with part `seqLen + 1`. An encoder SHOULD start at part 1 and, unless it loops a precomputed list ([Cost and Memory](#cost-and-memory)), SHOULD NOT repeat a part number while it has unused ones: every new part is new information to the receiver, and a repeated one is not. A UR3 stream contains no version 2 parts.
 
-A message that fits in one fragment is sent as a single-part UR, in Bytewords, exactly as in version 2. A single-part UR has no version.
+A message no longer than the maximum fragment length is sent as a single-part UR, in Bytewords, exactly as in version 2. A single-part UR has no version.
 
 ```python
 def part(self, part_num):
     if self.seq_len == 1:
         return "ur:%s/%s" % (self.type, base.bytewords_encode(self.message))
-    return "ur:%s/r%d-%d/%s" % (self.type, part_num, self.seq_len, payload_encode(self.part_cbor(part_num)))
+    return "ur:%s/%s/%s" % (self.type, CODE_LETTER, payload_encode(self.part_bytes(part_num)))
 ```
 
 ### When to Send a UR3 Stream
@@ -483,15 +523,9 @@ A receiver of a UR3 stream uses every distinct frame it reads. Showing frames fa
 
 ### Fragment Length and QR Version
 
-The fragment length is chosen exactly as in BCR-2024-001, from the encoder's minimum and maximum fragment lengths. For every message partitioned that way,
+The fragment length follows from the encoder's maximum fragment length ([Fragments and Symbols](#fragments-and-symbols)). There is no minimum. A decoder reads `seqLen` from every part and the fragment length from the length of its data, so it can check both from the first part it reads.
 
-```
-fragmentLen = ceil(messageLen / seqLen)
-```
-
-because the partition uses `seqLen = ceil(messageLen / fragmentLen)` fragments of length `fragmentLen = ceil(messageLen / c)` for some fragment count `c` ≥ `seqLen`. So `messageLen / seqLen` ≥ `messageLen / c`, giving `ceil(messageLen / seqLen)` ≥ `fragmentLen`; and `seqLen × fragmentLen` ≥ `messageLen` gives the reverse. A decoder can therefore check the length of a part's data even when that part is the first it reads.
-
-A UR3 part is shorter than a version 2 part carrying the same fragment, so an encoder that keeps its QR version can raise its maximum fragment length by about a quarter ([Capacity](#capacity)). Parts grow by one character when `partNum` gains a digit. An encoder that holds the QR version fixed for the whole animation MUST size it for the longest part it will show.
+A UR3 part is shorter than a version 2 part carrying the same fragment, so an encoder that keeps its QR version can raise its maximum fragment length by 28% to 70% ([Capacity](#capacity)). Every UR3 part of a message has the same length, so the QR version that fits the first part fits them all.
 
 ### Cost and Memory
 
@@ -506,18 +540,16 @@ A looped list of version 2 parts gives no such guarantee: whether its mixed part
 
 ### Validating Incoming Parts
 
-A version 3 decoder recognizes a UR3 part by its three path components and the `r` at the start of the `seq` component. It MUST reject a UR3 part unless:
+A version 3 decoder recognizes a UR3 part by its three path components and a `seq` component of exactly `r`. It MUST reject a UR3 part unless:
 
-* the payload is canonical Base32 and its CRC-32 matches;
-* the CBOR array has six elements and `codeID` is `1`;
-* `partNum` and `seqLen` agree with the `seq` component, `partNum` ≥ 1, and 2 ≤ `seqLen` ≤ 32,768;
-* `seqLen`, `messageLen`, and `checksum` match the parts already received;
-* the length of `data` is `ceil(messageLen / seqLen)` rounded up to an even number; and
-* in a data part with an odd fragment length, the last byte of `data` is zero.
+* the payload is canonical Base32, at least 11 bytes long, and its CRC-32 matches;
+* 1 ≤ `partNum` ≤ 65,535 and 2 ≤ `seqLen` ≤ 32,768;
+* the data length is even; and
+* the type, `seqLen`, `streamID`, and data length match the parts already received.
 
 A decoder SHOULD fix the message type and parameters only from a part that has passed every check, so that a damaged or foreign first frame cannot commit it to the wrong message. A decoder MUST ignore a part whose point it already holds.
 
-A version 3 decoder MUST also read single-part URs and version 2 streams. Version 2 parts and UR3 parts with the same `seqLen`, `messageLen`, and `checksum` describe the same fragments, so a decoder MAY combine them.
+A version 3 decoder MUST also read single-part URs and version 2 streams. The first part it accepts decides which kind of stream it is reading; it then ignores parts of the other kind. Version 2 parts and UR3 parts of the same message carry different fragments, because UR3 fragments the framed message, so they cannot be combined.
 
 ```python
 def receive_part(self, text):
@@ -528,26 +560,25 @@ def receive_part(self, text):
     except ValueError:
         return False
     if parsed[0] != "ur3":
-        return super().receive_part(text)
-    _, ur_type, num, seq_len, fields = parsed
+        if self.mode == "ur3":
+            return False
+        ok = super().receive_part(text)
+        if ok and self.params is not None:
+            self.mode = "v2"
+        return ok
+    if self.mode == "v2":
+        return False
+    _, ur_type, num, seq_len, sid, data = parsed
     if self.type is not None and ur_type != self.type:
         return False
-    message_len, checksum, data = fields[2], fields[3], fields[4]
-    if message_len < 1:
-        return False
-    fragment_len = -(-message_len // seq_len)
-    if len(data) != symbol_length(fragment_len):
-        return False
-    params = (seq_len, message_len, checksum, fragment_len)
+    params = (seq_len, None, sid, len(data))        # messageLen and checksum come with the message
     if self.params is None:
-        self.params, self.type = params, ur_type
+        self.params, self.type, self.mode = params, ur_type, "ur3"
     elif params != self.params:
         return False
     x = part_point(num, seq_len)
     if x < seq_len:
-        if fragment_len % 2 and data[-1] != 0:
-            return False
-        self.queue.append((frozenset([x]), data[:fragment_len]))
+        self.queue.append((frozenset([x]), data))
     else:
         if x in self.repairs:
             return False
@@ -558,7 +589,7 @@ def receive_part(self, text):
 
 ### Decoder State
 
-The decoder keeps the state BCR-2024-001 describes, the simple and mixed parts of the LT decoder, plus the repair rows received, keyed by point. Fragments become known from data parts, from fixed-rate parts, from LT peeling of mixed parts, or from solving repair rows.
+For a UR3 stream the decoder keeps the fragments known, keyed by index, and the repair rows received, keyed by point. Fragments become known from data parts or from solving repair rows. For a version 2 stream it keeps the state BCR-2024-001 describes.
 
 ### Solving
 
@@ -567,7 +598,7 @@ Let `e` be the number of fragments still unknown. As soon as the decoder holds a
 1. Choose any `e` of the repair rows.
 2. From each chosen row, subtract (XOR away) the contribution `c(x, y_i) × fragment i` of every known fragment. What remains is a combination of the `e` missing fragments only. The reference does this as parts arrive (`_add_repair` for a new row, `_simple` for a new fragment), so at the end it is already done.
 3. Solve the `e × e` system whose matrix has entries `c(x, y)` for the chosen repair points `x` and missing fragment points `y`. The matrix is a Cauchy matrix and always invertible. Its inverse has a closed form, computed below in `O(e^2)` operations; Gaussian elimination gives the same result.
-4. Process each recovered fragment as a simple part, so the LT decoder can use it too.
+4. Add each recovered fragment to the fragments known.
 
 ```python
 def _add_repair(self, x, symbols):
@@ -623,7 +654,31 @@ def cauchy_inverse(xs, ys):
     return inv
 ```
 
-When every fragment is known, the decoder joins the fragments, removes padding beyond `messageLen`, and verifies the CRC-32 checksum, exactly as in BCR-2024-001.
+When every fragment is known, the decoder joins the fragments into the framed message and reads `messageLen` and `checksum` from its first 8 bytes. It MUST report an error, and no message, unless:
+
+* `8 + messageLen` is greater than `(seqLen − 1) × fragmentLen` and at most `seqLen × fragmentLen`, and every byte after the message is zero;
+* the first byte of `checksum` is the stream ID; and
+* the CRC-32 of the message is `checksum`.
+
+```python
+def _finish(self):
+    if self.mode != "ur3":
+        return super()._finish()
+    seq_len, _, sid, _ = self.params
+    framed = b"".join(self.simple[i] for i in range(seq_len))
+    message_len = int.from_bytes(framed[0:4], "big")
+    checksum = int.from_bytes(framed[4:8], "big")
+    end = PREFIX_LEN + message_len
+    frag = len(self.simple[0])
+    if not (seq_len - 1) * frag < end <= seq_len * frag or any(framed[end:]):
+        self.error = "message length does not fit the parts"
+    elif stream_id(checksum) != sid:
+        self.error = "stream ID does not match the message checksum"
+    elif base.crc32(framed[PREFIX_LEN:end]) != checksum:
+        self.error = "checksum mismatch"
+    else:
+        self.result = framed[PREFIX_LEN:end]
+```
 
 ### Progress
 
@@ -634,83 +689,78 @@ Unlike an LT decoder, which can only estimate progress, a decoder of a UR3 strea
 * A decoder SHOULD do step 2 incrementally: subtract each known fragment from each stored repair row as either arrives, so the work is spread over the time the parts take to arrive. Left to the end, step 2 adds `e × (seqLen − e) × ceil(fragmentLen / 2)` multiply-adds to the final step ([Computational Cost](#computational-cost)). The reference implementation does it incrementally.
 * Keeping fragments in logarithm form saves one table lookup per multiply-add.
 * The logarithm and antilogarithm tables take 256 KB as 16-bit arrays; the reference doubles the antilogarithm table to avoid a modulo. They are optional. A device without that memory can build a 128-byte table for each coefficient as it uses it (the "small tables" of [Computational Cost](#computational-cost), 2 to 4 times slower), or multiply by shifts and XORs with no tables at all.
-* Memory beyond the message itself is one row of the symbol length per repair part held, and at most `seqLen` rows are ever needed.
+* Memory beyond the message itself is one row of `fragmentLen` bytes per repair part held, and at most `seqLen` rows are ever needed.
 
 ## 6. Compatibility With Version 2 Decoders
 
-No version 2 decoder can use any part of a UR3 stream. What matters is that it rejects them cleanly. The table records, for widely used decoders, what happens when a UR3 part arrives. "Source" means the code path was read at the commit given; "Run" means streams of `r`-prefixed parts were fed to the decoder.
+No version 2 decoder can use any part of a UR3 stream. What matters is that it rejects them cleanly. The table records, for widely used decoders, what happens when a UR3 part, `ur:<type>/r/<payload>`, arrives. "Source" means the code path was read at the commit given; "Run" means UR3 streams were fed to the decoder.
 
 | Decoder | Used by | What happens on a UR3 part | Checked |
 |---|---|---|---|
-| bc-ur (C++), Blockchain Commons | — | `parse_sequence_component` throws inside `receive_part`'s catch-all, which returns `false`. The part's type is recorded first, but it is the message's own type. | Source, 4479fb8 |
+| bc-ur (C++), Blockchain Commons | — | `parse_sequence_component` splits `r` on `-`, finds one component, and throws inside `receive_part`'s catch-all, which returns `false`. The part's type is recorded first, but it is the message's own type. | Source, 4479fb8 |
 | URKit (Swift), Blockchain Commons | — | `Scanner.scanInt` fails on `r`; `receivePart` catches and returns `false`. | Source, ebba59b |
-| foundation-ur-py (Python) | — | `int("r1")` raises inside `receive_part`, which returns `False` before the payload is decoded. | Run with UR3 streams, a371f63 (`compat/py_decoders_ur3-results-2026-12-14.md`) |
+| foundation-ur-py (Python) | — | The sequence component does not parse, and `receive_part` returns `False` before the payload is decoded. | Run with UR3 streams, a371f63 (`compat/py_decoders_ur3-results-2026-12-14.md`) |
 | SeedSigner `helpers/ur2` (Python) | SeedSigner | Same as foundation-ur-py. | Run with UR3 streams, 2cd00e2 |
-| Hummingbird (Java) | Sparrow | Sparrow first asks whether the text is a 2020-format part: a payload with none of `b`, `i`, or `o` and at least one digit is sent to the 2020 decoder. Base32 has digits, so a UR3 part goes there when its payload happens to lack all three letters, with probability (29/32)^length: 0.04% for 80 characters (30-byte fragments), less for longer parts. The 2020 decoder then fails its digest check and Sparrow ends the scan with an error. Every other UR3 part goes to Hummingbird's version 2 decoder, whose `(\d+)-(\d+)` pattern does not match; `receivePart` returns `false`, and the scan dialog ignores it. | Source, 77025ee and Sparrow 97b3044; routing rate measured by `compat/sparrow_router_ur3.py` |
+| Hummingbird (Java) | Sparrow | Sparrow first asks whether the text is a 2020-format part: a payload with none of `b`, `i`, or `o` and at least one digit is sent to the 2020 decoder. Base32 has digits, so a UR3 part goes there when its payload happens to lack all three letters, with probability (29/32)^length per part. At 30-byte fragments (63 characters) that is 0.2% per part, which over a scan adds up: about 18% of scans that read 100 parts and 74% of scans that read 668 (a 20 KB message) meet at least one. From 68-byte fragments up it is under 0.001% per part and under 1% per scan of 1,000 parts. The 2020 decoder then fails its digest check and Sparrow ends the scan with an error. This changes only how a Sparrow that cannot read UR3 fails, by stopping with an error instead of ignoring the stream; a sender that follows [When to Send a UR3 Stream](#when-to-send-a-ur3-stream) never shows it one. Every other UR3 part goes to Hummingbird's version 2 decoder, whose `(\d+)-(\d+)` pattern does not match `r`; `receivePart` returns `false`, and the scan dialog ignores it. | Source, 77025ee and Sparrow 97b3044; routing rate measured by `compat/sparrow_router_ur3.py` |
 | cUR (C) | Jade | Digits-only sequence parser returns `UR_DECODER_ERROR_INVALID_SEQUENCE_COMPONENT`, which is not terminal; Jade keeps scanning. cUR fixes the type only from a fully valid part. | Source, 1af835f and Jade f68906d |
 | ur (Rust, `dspicher/ur-rs`) | — | `parse::<usize>` fails and `receive` returns `Err(InvalidIndices)` before changing state. What the application does with the error is up to it. | Source, 9b3064d |
-| @ngraveio/bc-ur 1.1.13 (JavaScript) | BlueWallet | `Number("r1")` is `NaN`, `NaN >>> 0` is 0, and `receivePart` throws `InvalidSequenceComponentError` to its caller. BlueWallet's scan handler catches the error and discards its decoder. | Source, npm 1.1.13 and BlueWallet bd2afce |
+| @ngraveio/bc-ur 1.1.13 (JavaScript) | BlueWallet | `"r".split("-")` has one element, so `receivePart` throws `InvalidSequenceComponentError` to its caller. BlueWallet's scan handler catches the error and discards its decoder. | Run with UR3 streams, npm 1.1.13; source, BlueWallet bd2afce |
 | @ngraveio/bc-ur 2.0.0-beta.10 (TypeScript) | — | `UR.fromString` fails its validation pattern and `receivePartUr` throws to its caller. | Source, npm 2.0.0-beta.10 |
 
 Three conclusions follow.
 
 * **No version 2 decoder misreads a UR3 part as data.** Every one rejects it at the `seq` component, before using its payload, except in Sparrow's rare case, where the scan stops with an error rather than a wrong result.
-* **A version 2 receiver cannot read a UR3 stream.** It never completes. Sparrow may end the scan with an error; the others keep scanning.
+* **A version 2 receiver cannot read a UR3 stream.** It never completes. Sparrow may end the scan with an error, often on 30-byte fragments and rarely on larger ones; the others keep scanning. Either way the user learns nothing has been read; ending with an error says so sooner.
 * **A stray UR3 part does not spoil a version 2 scan** in the decoders above, except in BlueWallet, which starts over, and in Sparrow's rare case. The streams in `compat/streams_ur3.json` test this; `compat/py_decoders_ur3.py` feeds them to the Python decoders.
 
 That is why [Section 4](#when-to-send-a-ur3-stream) forbids sending UR3 streams blind.
 
 ## 7. Test Vectors
 
-Points for a message of nine fragments:
-
-```python
-assert [part_point(k, 9) for k in [1, 9, 10, 11, 65536, 65537]] == [0, 8, 9, 10, 65535, 9]
-# Parts 1 and 9 are data parts; 10 is the first repair part; 65536 has the last distinct point;
-# 65537 cycles back to the point of part 10.
-```
-
-All further vectors use the message from the bc-ur `test_ur_encoder` test: the CBOR byte string of `makeMessage(256)` (seed `"Wolf"`), encoded with `maxFragmentLen` 30. Its fragments are those of bc-ur's expected fixed-rate parts. The fragment length, 29, is odd, so every part carries 30 bytes of data.
+These vectors use the message from the bc-ur `test_ur_encoder` test: the CBOR byte string of `makeMessage(256)` (seed `"Wolf"`), encoded with `maxFragmentLen` 30. The framed message is 267 bytes, so it is cut into nine fragments of 30 bytes, the last padded with three zero bytes.
 
 ```python
 message = bytes([0x59, 0x01, 0x00]) + make_message(256)
 assert hashlib.sha256(message).hexdigest() == "41900153923e37f20b723447ecab4b5a33602699e97672b55e0921efe10a8be5"
 encoder = Encoder("bytes", message, 30)
-assert (encoder.seq_len, encoder.fragment_len, encoder.checksum) == (9, 29, 3986730611)
-assert symbol_length(encoder.fragment_len) == 30
+assert (encoder.seq_len, encoder.fragment_len, encoder.checksum, encoder.stream_id) == (9, 30, 3986730611, 237)
 
-assert encoder.part_cbor(1).hex() == "8601091901031aeda0ae73581e590100916ec65cf77cadf55cd7f9cda1a1030026ddd42e905b77adc36e0001"
-assert encoder.part_cbor(10).hex() == "860a091901031aeda0ae73581e5253f94f89a617ea869156366b7bd5b536933c487d033fb50c1dff355b7601"
+# The framed message begins with messageLen and the checksum.
+assert frame_message(message)[:8].hex() == "00000103eda0ae73"
+
+# Part bytes before the CRC-32: partNum, seqLen, streamID, then the data.
+assert encoder.part_bytes(1).hex() == "00010009ed00000103eda0ae73590100916ec65cf77cadf55cd7f9cda1a1030026ddd4"
+assert encoder.part_bytes(10).hex() == "000a0009edd5043e8a38e1d4f26d61e1d4f2a4b2fae81810c64273a64d193aa7452acd"
 assert encoder.part_data(10) == repair_data(encoder.fragments, 1)
 
 # The first 12 frames of the stream: nine data parts, then three repair parts.
 assert [encoder.next_part() for _ in range(12)] == [
-    "ur:bytes/r1-9/qyaqsgibamno3ifoonmb4wibaciw5rs4656k35k427443inbamacnxouf2ifw55nynxaaaocxsu4g",
-    "ur:bytes/r2-9/qybasgibamno3ifoonmb4tznhtf2it37atzn4rhufwcmg5fa4ferg3zfwamfevczmhkqaalryclvk",
-    "ur:bytes/r3-9/qybqsgibamno3ifoonmb4x37pkgn43iof3cd6oznznseuiqj5de6gsxvyr2htbff5bzqaaku4zptu",
-    "ur:bytes/r4-9/qycasgibamno3ifoonmb5sopl6lf4jpofebz7x4mu5hry5u7yb7lp25oyrxanfnou3fqaaold6qxi",
-    "ur:bytes/r5-9/qycqsgibamno3ifoonmb5vqlh3clx7y3t77ivhtsiajjg55z2nyr5u4niex3wrccevxqaaijswsek",
-    "ur:bytes/r6-9/qydasgibamno3ifoonmb4htplfpa7rl75vcr7mfacap3o2y7whq3rdh57wvjiyuuur6qaamrziu5y",
-    "ur:bytes/r7-9/qydqsgibamno3ifoonmb52h76fz7aioa433fwboauskokb4re4faaufhhltjwzzfkbnaaansg33f4",
-    "ur:bytes/r8-9/qyeasgibamno3ifoonmb4lwiuv4riv6jq5w5gsvn2gjkkova3rtlkvwayik4ptvyesfqaaon3o6su",
-    "ur:bytes/r9-9/qyeqsgibamno3ifoonmb44l4ekkr4zjqlnlkg4doh2dowaoiao57sfoyb3onmtknaaaaaankdubnc",
-    "ur:bytes/r10-9/qyfasgibamno3ifoonmb4ust7fhytjqx5kdjcvrwnn55lnjwsm6eq7idh62qyhp7gvnxmakijj37g",
-    "ur:bytes/r11-9/qyfqsgibamno3ifoonmb5dyji3gmpimx3yf4cl74mrm7iiisinf5jytlr7enfq6pnb4okamcdxbmi",
-    "ur:bytes/r12-9/qygasgibamno3ifoonmb5ty3iz2soq5s7q2ipudlbb4ikfr43zvreys5y33oy7k6xwhamajyy6c2e"
+    "ur:bytes/r/aaaqacpnaaaaca7nucxhgwibaciw5rs4656k35k427443inbamacnxoujm4ikdi",
+    "ur:bytes/r/aabaacpnf2ifw55nynxe6lj4zose67ye6lpej5bnqtbxjihbjejw6jnqxdkaluy",
+    "ur:bytes/r/aabqacpndbjfiwlb2vpx66um3zwq4lweh45s3s3ejirat2gj4nfplrdu7wrz2si",
+    "ur:bytes/r/aacaacpnpgckl2dtzhhv7fs6exxcsa4736gkoty4o2p4a7vx5oxmi3qgw7iss2q",
+    "ur:bytes/r/aacqacpnswxkns6wbm7mjo77dop75cu6ojabfe3xxhjxchwtrvas7o2evlssc4y",
+    "ur:bytes/r/aadaacpniisw6htplfpa7rl75vcr7mfacap3o2y7whq3rdh57wvjiyuucmhrocy",
+    "ur:bytes/r/aadqacpnur66r77ropycdqhg6znqlqfestsqpejhbiafbjz242nwojkqbq7chqq",
+    "ur:bytes/r/aaeaacpnlixmrjlzcrl4tb3n2nfk3umsuu5kbxdgwvlmbqqvy7hlqjelrhsgxua",
+    "ur:bytes/r/aaeqacpnof6cffi6muyfwvvdobxd5bxlaheaho7zcxma5xgwjvgqaaaazwfjbgy",
+    "ur:bytes/r/aafaacpn2ucd5cry4hkpe3lb4hkpfjfs7lubqeggijz2mtizhktukkwn33hbbta",
+    "ur:bytes/r/aafqacpnxkl2iqrdbgflkx4t2qam77sst7grco7xnboryvresbmnybgxpe6zd4q",
+    "ur:bytes/r/aagaacpnhdiy62siklfa5hxco7gdkfb3qrvk7hivpfmicagg73ptgwvv3xigv4a"
 ]
 
 # Data parts 1, 3, 5, 7, and 9 plus repair parts 10 to 13 rebuild the message.
 decoder = Decoder()
 for part in [
-    "ur:bytes/r1-9/qyaqsgibamno3ifoonmb4wibaciw5rs4656k35k427443inbamacnxouf2ifw55nynxaaaocxsu4g",
-    "ur:bytes/r3-9/qybqsgibamno3ifoonmb4x37pkgn43iof3cd6oznznseuiqj5de6gsxvyr2htbff5bzqaaku4zptu",
-    "ur:bytes/r5-9/qycqsgibamno3ifoonmb5vqlh3clx7y3t77ivhtsiajjg55z2nyr5u4niex3wrccevxqaaijswsek",
-    "ur:bytes/r7-9/qydqsgibamno3ifoonmb52h76fz7aioa433fwboauskokb4re4faaufhhltjwzzfkbnaaansg33f4",
-    "ur:bytes/r9-9/qyeqsgibamno3ifoonmb44l4ekkr4zjqlnlkg4doh2dowaoiao57sfoyb3onmtknaaaaaankdubnc",
-    "ur:bytes/r10-9/qyfasgibamno3ifoonmb4ust7fhytjqx5kdjcvrwnn55lnjwsm6eq7idh62qyhp7gvnxmakijj37g",
-    "ur:bytes/r11-9/qyfqsgibamno3ifoonmb5dyji3gmpimx3yf4cl74mrm7iiisinf5jytlr7enfq6pnb4okamcdxbmi",
-    "ur:bytes/r12-9/qygasgibamno3ifoonmb5ty3iz2soq5s7q2ipudlbb4ikfr43zvreys5y33oy7k6xwhamajyy6c2e",
-    "ur:bytes/r13-9/qygqsgibamno3ifoonmb5qcclttljp36lvnruerf6zzwzy72voncyp5jvoyttheke42qgalux2eo4"
+    "ur:bytes/r/aaaqacpnaaaaca7nucxhgwibaciw5rs4656k35k427443inbamacnxoujm4ikdi",
+    "ur:bytes/r/aabqacpndbjfiwlb2vpx66um3zwq4lweh45s3s3ejirat2gj4nfplrdu7wrz2si",
+    "ur:bytes/r/aacqacpnswxkns6wbm7mjo77dop75cu6ojabfe3xxhjxchwtrvas7o2evlssc4y",
+    "ur:bytes/r/aadqacpnur66r77ropycdqhg6znqlqfestsqpejhbiafbjz242nwojkqbq7chqq",
+    "ur:bytes/r/aaeqacpnof6cffi6muyfwvvdobxd5bxlaheaho7zcxma5xgwjvgqaaaazwfjbgy",
+    "ur:bytes/r/aafaacpn2ucd5cry4hkpe3lb4hkpfjfs7lubqeggijz2mtizhktukkwn33hbbta",
+    "ur:bytes/r/aafqacpnxkl2iqrdbgflkx4t2qam77sst7grco7xnboryvresbmnybgxpe6zd4q",
+    "ur:bytes/r/aagaacpnhdiy62siklfa5hxco7gdkfb3qrvk7hivpfmicagg73ptgwvv3xigv4a",
+    "ur:bytes/r/aagqacpnn6zjfzz3of5j3a22kjov4f2iargrystsz2bi6p4f5qgfpyxdjdd5otq"
 ]:
     decoder.receive_part(part)
 assert decoder.result == message
@@ -723,10 +773,10 @@ message = bytes([0x59, 0x27, 0x10]) + make_message(10000)
 encoder = Encoder("bytes", message, 30)
 n = encoder.seq_len
 assert (n, encoder.fragment_len, encoder.checksum) == (334, 30, 3254201130)
-assert encoder.part(1) == "ur:bytes/r1-334/qyarsakodetrggwb64vsuwa6letrbeloyzopo7fn6vonp6onugqqgabg3xkc5ec3o6w4g3spagr3eyzb"
-assert encoder.part(n + 1) == "ur:bytes/r335-334/qymqctyzafhbsjytdla7okzklapmqja2mhpl3mdn5bb34ufjx6sdm6whb6kundcmbmq42llrgcbqcbo42j6q"
-assert encoder.part(n + 400) == "ur:bytes/r734-334/qymqfxqzafhbsjytdla7okzklapgnlrk6lxp3dwdqqjyyrfpmxul6d6rct6etqoh7zdydmer6ljqcv6rrbjq"
-assert hashlib.sha256(b"".join(encoder.part_cbor(k) for k in range(1, n + 401))).hexdigest() == "84e311b9a2ac812ae7c6ecaa0d1b152166156a526f81fb68c78575917e48c0a1"
+assert encoder.part(1) == "ur:bytes/r/aaaqctwbaaacoe6b64vsuwjhcciw5rs4656k35k427443inbamacnxou6c4lxeq"
+assert encoder.part(n + 1) == "ur:bytes/r/afhqctwb4gswq2clbt3qlsbedjq55pnqnxuehpsqvg72int2y4hzkrum33sghfi"
+assert encoder.part(n + 400) == "ur:bytes/r/alpactwbmp4mt2bzcj7ygzvoflzo57moyocbhdcev5s6rpyp2ekpysobyz3gkxy"
+assert hashlib.sha256(b"".join(encoder.part_bytes(k) for k in range(1, n + 401))).hexdigest() == "51fbe3a25870f0b63a1dc7ca07ee6ea722324ae1a152f1a958ebe8fbd71956c6"
 
 # With every seventh data part missed, exactly that many repair parts finish the message.
 decoder = Decoder()
@@ -748,7 +798,7 @@ Earlier drafts of this proposal began a repair stream with the version 2 fixed-r
 
 ### Why Base32 and not Bytewords?
 
-Bytewords was designed to be read aloud and written down. Its minimal style, the first and last letters of each word, spends two letters on every byte. Nobody reads the frames of an animated QR code. In the alphanumeric mode URs use, Base32 carries five bytes in eight characters where Bytewords carries four, about 25% more of the message per QR code ([Capacity](#capacity)). Base32 keeps every property the UR goals ask of the text: it uses the alphanumeric mode, it is case-agnostic, and it needs no escaping in a URI. It is a published, widely implemented standard. It costs about half a millisecond more per part on a Cortex-M4.
+Bytewords was designed to be read aloud and written down. Its minimal style, the first and last letters of each word, spends two letters on every byte. Nobody reads the frames of an animated QR code. In the alphanumeric mode URs use, Base32 carries five bytes in eight characters where Bytewords carries four: 25% more for the same number of characters ([Capacity](#capacity)). Base32 keeps every property the UR goals ask of the text: it uses the alphanumeric mode, it is case-agnostic, and it needs no escaping in a URI. It is a published, widely implemented standard. It costs about half a millisecond more per part on a Cortex-M4.
 
 The change costs no compatibility, because no version 2 decoder can read a UR3 part whatever its text. Single-part URs keep Bytewords. They are the URs people copy, paste, and compare by eye, every existing decoder reads them, and the capacity of a single QR code is not what limits a transfer.
 
@@ -766,7 +816,7 @@ RaptorQ ([RFC 6330](https://www.rfc-editor.org/rfc/rfc6330)) is a systematic fou
 
 ### Why GF(2^16) and not GF(256) blocks, as QR codes use?
 
-A Reed-Solomon code over GF(256) has at most 256 points, so a message of more than about 128 fragments would have to be split into blocks, each with its own repair parts, the way large QR versions split their codewords into interleaved blocks. Blocks lose the property that matters most. The decoder must finish every block, so it waits for the unluckiest one, and repair parts for a block that is already complete are wasted. A 2,400-fragment message in 19 blocks, read at 90%, leaves each block about 13 fragments short after the first pass, with a standard deviation of 3.4. In simulation (`block_penalty_sim.py`) the blocks need about 406 repair frames after the first pass where one code over the whole message needs about 267: 1.17 frames shown per frame needed instead of 1.11. With a fixed assignment of repair parts to blocks, a reader whose sampling period divides the number of blocks can also keep seeing the same blocks' parts. GF(2^16) keeps one code over the whole message and the any-`seqLen` guarantee at every size a QR animation can carry, at the cost of 16-bit tables and of padding odd-length fragments by one byte.
+A Reed-Solomon code over GF(256) has at most 256 points, so a message of more than about 128 fragments would have to be split into blocks, each with its own repair parts, the way large QR versions split their codewords into interleaved blocks. Blocks lose the property that matters most. The decoder must finish every block, so it waits for the unluckiest one, and repair parts for a block that is already complete are wasted. A 2,400-fragment message in 19 blocks, read at 90%, leaves each block about 13 fragments short after the first pass, with a standard deviation of 3.4. In simulation (`block_penalty_sim.py`) the blocks need about 406 repair frames after the first pass where one code over the whole message needs about 267: 1.17 frames shown per frame needed instead of 1.11. With a fixed assignment of repair parts to blocks, a reader whose sampling period divides the number of blocks can also keep seeing the same blocks' parts. GF(2^16) keeps one code over the whole message and the any-`seqLen` guarantee at every size a QR animation can carry, at the cost of 16-bit tables and of requiring even fragment lengths.
 
 ### Why an `r` prefix, and not a new path component, a new UR type, or a new scheme?
 
@@ -777,7 +827,7 @@ Each alternative fails in a deployed decoder:
 * A different URI scheme is no longer a UR, and scanners route it to their other parsers. Sparrow, for one, ends the scan and returns the frame's text as the result.
 * Reusing the version 2 `seq` syntax is misread as a fixed-rate or mixed part.
 
-A letter at the start of the `seq` component fails every version 2 integer parser and keeps the part a three-component UR of the message's own type.
+A `seq` component of one letter fails every version 2 sequence parser and keeps the part a three-component UR of the message's own type.
 
 ### Why may a UR3 stream not be sent to any receiver?
 
@@ -785,14 +835,28 @@ Because a version 2 receiver can read none of it. The encoder of an animated QR 
 
 ### Why not BBQr?
 
-BBQr is simple and widely shipped. Coldcard Q speaks only BBQr, and Sparrow, Krux, BlueWallet, Nunchuk, and Bitcoin Safe show it as well (`wallet-animated-qr-survey-2026-12-14.md`). Its 8-character header is shorter than a UR3 header, so at version 10, level L, a BBQr part carries 240 bytes where a UR3 part carries 208 ([Capacity](#capacity)). Its optional zlib encoding shrinks a typical PSBT by about a third (BBQr's own table: 32% to 38% for its sample PSBTs). Three things keep it from doing what UR3 does:
+BBQr is simple and widely shipped. Coldcard Q speaks only BBQr, and Sparrow, Krux, BlueWallet, Nunchuk, and Bitcoin Safe show it as well (`wallet-animated-qr-survey-2026-12-14.md`). Its 8-character header is shorter than a UR3 header, which needs a checksum and the part numbers the code depends on, so at version 10, level L, a BBQr part carries 240 bytes where a UR3 part carries 230 ([Capacity](#capacity)). Its optional zlib encoding shrinks a typical PSBT by about a third (BBQr's own table: 32% to 38% for its sample PSBTs). Three things keep it from doing what UR3 does:
 
-* **It is a loop.** A BBQr series is a fixed set of parts with no repair or mixed parts, so a missed part comes back one pass later, and its reception is the loop column of [Parts Needed](#parts-needed). For 20 KB in version 10 codes, the simulation (`chart_frames_data.py`) gives 199 frames for BBQr, 153 for a version 2 LT stream, and 108 for UR3 at a 90% read rate; 358, 233, and 138 at 70%. Zlib narrows the gap for a compressible file but does not change the shape: a loop's cost per part grows with the read loss and with display speed, and a UR3 stream's does not. Compression also helps least where the payloads are growing, because signatures and keys are random bytes; BBQr's own table shows a signed 100 KB transaction shrinking 23.5%.
+* **It is a loop.** A BBQr series is a fixed set of parts with no repair or mixed parts, so a missed part comes back one pass later, and its reception is the loop column of [Parts Needed](#parts-needed). For 20 KB in version 10 codes, the simulation (`chart_frames_data.py`) gives 199 frames for BBQr, 150 for a version 2 LT stream, and 97 for UR3 at a 90% read rate; 358, 229, and 125 at 70%. Zlib narrows the gap for a compressible file but does not change the shape: a loop's cost per part grows with the read loss and with display speed, and a UR3 stream's does not. Compression also helps least where the payloads are growing, because signatures and keys are random bytes; BBQr's own table shows a signed 100 KB transaction shrinking 23.5%.
 * **It stops at 1,295 parts.** The part count is two base-36 digits. A 73 KB PSBT at the 30-byte fragments SeedSigner uses by default would need about 2,400 parts, so BBQr must use larger QR versions; Coldcard Q goes to version 15, 25, or 40 by design. That suits a Coldcard Q screen and camera, not every signing device.
 * **It has no checksum.** The BBQr specification leaves error detection to the QR code's own error correction. That is a fair choice for a loop, where each part stands alone. With repair parts it is not, because one damaged part that slipped past the QR code's check would corrupt every fragment it helped recover; that is why each UR3 part carries a CRC-32.
 
-Nothing in the repair code of [Section 3](#3-additions-to-the-consensus-stack) depends on the UR syntax, and a BBQr extension could carry it. BBQr's header has no field for a repair part or a code identifier, though, so that extension would need a new header and the same negotiation rule as UR3. This proposal targets the UR stack because that is where the readers are: 13 of the 15 wallets surveyed read UR2, and 7 read BBQr.
+Nothing in the repair code of [Section 3](#3-additions-to-the-consensus-stack) depends on the UR syntax, and a BBQr extension could carry it. BBQr's header has no field for a repair part, a stream ID, or a checksum, though, so that extension would need a new header and the same negotiation rule as UR3. This proposal targets the UR stack because that is where the readers are: 13 of the 15 wallets surveyed read UR2, and 7 read BBQr.
 
-### Why does a UR3 part carry a code identifier?
+### Why is the code named by a letter and not by a field?
 
-The `r` prefix distinguishes UR3 parts in URs, but MUR can be carried on binary channels where parts are bare CBOR arrays. The sixth element keeps UR3 parts distinguishable there, and lets a later specification define a different code without a new syntax.
+Earlier drafts carried a code identifier as a field of every part. The `seq` component already has to mark a UR3 part, so the letter does both jobs: `r` names the code in this document, and a later specification can name another code with another letter, which a decoder of this one rejects as it rejects any part it cannot parse.
+
+A UR3 part sent on a binary channel, without its UR text, is therefore not self-describing: its bytes do not say which code they use. A channel that carries UR3 parts in binary must say so itself, as it must already say which UR type it carries.
+
+### Why fixed fields and not a CBOR array?
+
+Version 2 parts are CBOR arrays, and earlier drafts of UR3 kept that form. CBOR's strengths are that each value says what it is, so a reader needs no layout, and that deterministic CBOR gives one encoding for each value, which matters wherever bytes are hashed or signed. Neither applies to a part header. It has three fields that never change, and nothing hashes or signs it: the CRC-32 checks the bytes as sent. The type and length markers would cost about 7 bytes, 12 characters, in every frame. On the 30-byte frames of a small signing device, the header is most of the frame, so those characters are worth more there than anywhere else. The message inside the frames is untouched: it remains the dCBOR of its UR type.
+
+### Why are the message length and checksum in the framed message, and not in every part?
+
+A decoder needs them only at the end: the length to remove padding, the checksum to verify the message. Inside the framed message, the code protects them like any other data, and any `seqLen` parts recover them, so carrying them in every part would only repeat them. What a decoder needs before it can use a part stays in every part: the part number, which places the part in the code; the part count, which sets the size of the code and so cannot be recovered by it; and the stream ID, which keeps out parts of another message. The cost is that a decoder learns the message length only when it finishes, though it knows the number of parts from the first one.
+
+### Why is the stream ID one byte?
+
+Its job is to keep parts of another message out of this one, as when a wallet changes the PSBT it is showing while the reader is still scanning. A part of a different message is already rejected if its part count or fragment length differs. When both match, a one-byte ID lets it through one time in 256, and the message checksum, recovered at the end, catches it: the decoder reports an error and the reader scans again. That is rare enough that a second byte, about 1.6 characters per frame, does not pay for itself.

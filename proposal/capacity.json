@@ -3,18 +3,18 @@
   "version": 6,
   "error": "L",
   "byte_mode_bytes": 134,
-  "v2_fragment": 64,
-  "ur3_fragment": 82,
-  "gain": 1.28125,
+  "v2_fragment": 67,
+  "ur3_fragment": 106,
+  "gain": 1.5820895522388059,
   "bbqr_fragment": 115,
   "frames_20kb": {
-   "v2": 313,
-   "ur3": 244,
+   "v2": 299,
+   "ur3": 189,
    "bbqr": 174
   },
   "frames_70kb": {
-   "v2": 1094,
-   "ur3": 854,
+   "v2": 1045,
+   "ur3": 661,
    "bbqr": 609
   }
  },
@@ -22,18 +22,18 @@
   "version": 6,
   "error": "M",
   "byte_mode_bytes": 106,
-  "v2_fragment": 43,
-  "ur3_fragment": 58,
-  "gain": 1.3488372093023255,
+  "v2_fragment": 47,
+  "ur3_fragment": 80,
+  "gain": 1.702127659574468,
   "bbqr_fragment": 90,
   "frames_20kb": {
-   "v2": 466,
-   "ur3": 345,
+   "v2": 426,
+   "ur3": 251,
    "bbqr": 223
   },
   "frames_70kb": {
-   "v2": 1628,
-   "ur3": 1207,
+   "v2": 1490,
+   "ur3": 876,
    "bbqr": 778
   }
  },
@@ -41,18 +41,18 @@
   "version": 10,
   "error": "L",
   "byte_mode_bytes": 271,
-  "v2_fragment": 164,
-  "ur3_fragment": 208,
-  "gain": 1.2682926829268293,
+  "v2_fragment": 167,
+  "ur3_fragment": 230,
+  "gain": 1.377245508982036,
   "bbqr_fragment": 240,
   "frames_20kb": {
-   "v2": 122,
-   "ur3": 97,
+   "v2": 120,
+   "ur3": 87,
    "bbqr": 84
   },
   "frames_70kb": {
-   "v2": 427,
-   "ur3": 337,
+   "v2": 420,
+   "ur3": 305,
    "bbqr": 292
   }
  },
@@ -60,18 +60,18 @@
   "version": 10,
   "error": "M",
   "byte_mode_bytes": 213,
-  "v2_fragment": 122,
-  "ur3_fragment": 156,
-  "gain": 1.278688524590164,
+  "v2_fragment": 125,
+  "ur3_fragment": 178,
+  "gain": 1.424,
   "bbqr_fragment": 185,
   "frames_20kb": {
-   "v2": 164,
-   "ur3": 129,
+   "v2": 160,
+   "ur3": 113,
    "bbqr": 109
   },
   "frames_70kb": {
-   "v2": 574,
-   "ur3": 449,
+   "v2": 560,
+   "ur3": 394,
    "bbqr": 379
   }
  },
@@ -79,18 +79,18 @@
   "version": 15,
   "error": "L",
   "byte_mode_bytes": 520,
-  "v2_fragment": 344,
-  "ur3_fragment": 434,
-  "gain": 1.2616279069767442,
+  "v2_fragment": 348,
+  "ur3_fragment": 458,
+  "gain": 1.3160919540229885,
   "bbqr_fragment": 465,
   "frames_20kb": {
-   "v2": 59,
-   "ur3": 47,
+   "v2": 58,
+   "ur3": 44,
    "bbqr": 44
   },
   "frames_70kb": {
-   "v2": 204,
-   "ur3": 162,
+   "v2": 202,
+   "ur3": 153,
    "bbqr": 151
   }
  },
@@ -98,18 +98,18 @@
   "version": 15,
   "error": "M",
   "byte_mode_bytes": 412,
-  "v2_fragment": 265,
-  "ur3_fragment": 334,
-  "gain": 1.260377358490566,
+  "v2_fragment": 269,
+  "ur3_fragment": 358,
+  "gain": 1.3308550185873607,
   "bbqr_fragment": 370,
   "frames_20kb": {
-   "v2": 76,
-   "ur3": 60,
+   "v2": 75,
+   "ur3": 56,
    "bbqr": 55
   },
   "frames_70kb": {
-   "v2": 265,
-   "ur3": 210,
+   "v2": 261,
+   "ur3": 196,
    "bbqr": 190
   }
  },
@@ -117,18 +117,18 @@
   "version": 20,
   "error": "L",
   "byte_mode_bytes": 858,
-  "v2_fragment": 590,
-  "ur3_fragment": 740,
-  "gain": 1.2542372881355932,
+  "v2_fragment": 593,
+  "ur3_fragment": 764,
+  "gain": 1.2883642495784149,
   "bbqr_fragment": 775,
   "frames_20kb": {
    "v2": 34,
-   "ur3": 28,
+   "ur3": 27,
    "bbqr": 26
   },
   "frames_70kb": {
    "v2": 119,
-   "ur3": 95,
+   "ur3": 92,
    "bbqr": 91
   }
  },
@@ -136,18 +136,18 @@
   "version": 20,
   "error": "M",
   "byte_mode_bytes": 666,
-  "v2_fragment": 450,
-  "ur3_fragment": 566,
-  "gain": 1.2577777777777779,
+  "v2_fragment": 454,
+  "ur3_fragment": 590,
+  "gain": 1.2995594713656389,
   "bbqr_fragment": 600,
   "frames_20kb": {
    "v2": 45,
-   "ur3": 36,
+   "ur3": 34,
    "bbqr": 34
   },
   "frames_70kb": {
-   "v2": 156,
-   "ur3": 124,
+   "v2": 155,
+   "ur3": 119,
    "bbqr": 117
   }
  },
@@ -155,9 +155,9 @@
   "version": 25,
   "error": "L",
   "byte_mode_bytes": 1273,
-  "v2_fragment": 892,
-  "ur3_fragment": 1118,
-  "gain": 1.2533632286995515,
+  "v2_fragment": 895,
+  "ur3_fragment": 1142,
+  "gain": 1.275977653631285,
   "bbqr_fragment": 1150,
   "frames_20kb": {
    "v2": 23,
@@ -166,7 +166,7 @@
   },
   "frames_70kb": {
    "v2": 79,
-   "ur3": 63,
+   "ur3": 62,
    "bbqr": 61
   }
  },
@@ -174,18 +174,18 @@
   "version": 25,
   "error": "M",
   "byte_mode_bytes": 997,
-  "v2_fragment": 691,
-  "ur3_fragment": 866,
-  "gain": 1.2532561505065123,
+  "v2_fragment": 694,
+  "ur3_fragment": 890,
+  "gain": 1.282420749279539,
   "bbqr_fragment": 900,
   "frames_20kb": {
    "v2": 29,
-   "ur3": 24,
+   "ur3": 23,
    "bbqr": 23
   },
   "frames_70kb": {
-   "v2": 102,
-   "ur3": 81,
+   "v2": 101,
+   "ur3": 79,
    "bbqr": 78
   }
  }

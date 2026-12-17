@@ -14,12 +14,12 @@ py = json.load(open(os.path.join(HERE, "test/py_streams.json")))
 vectors = {
     "gf": v1["gf"],
     "base32": v3["base32"],
-    "points": v3["points"],
-    "small": {"stream_first_12": v3["small"]["stream_first_12"], "decode_from": v3["small"]["decode_from"]},
+    "small": {"stream_first_12": v3["small"]["stream_first_12"], "decode_from": v3["small"]["decode_from"],
+              "prefix_hex": v3["small"]["prefix_hex"]},
     "ur2_bcur_first_30": py["ur2_bcur_first_30"],
     "large": {"part_1": v3["large"]["part_1"], "part_N_plus_1": v3["large"]["part_N_plus_1"],
               "part_N_plus_400": v3["large"]["part_N_plus_400"],
-              "sha": v3["large"]["sha256_of_cbor_parts_1_to_N_plus_400"]},
+              "sha": v3["large"]["sha256_of_bytes_parts_1_to_N_plus_400"]},
 }
 
 qrgen = read(os.path.join(VENDOR, "qrcode-generator-1.4.4.js"))

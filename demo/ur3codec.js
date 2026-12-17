@@ -297,7 +297,7 @@
   const xor = (a, b) => xorInto(a.slice(), b);
 
   // ---------------------------------------------------------------- GF(2^16), Cauchy rows
-  const GF_POLY = 0x1100B, GF_ORDER = 65535, MAX_SEQ_LEN = 32768, CODE_ID = 1;
+  const GF_POLY = 0x1100B, GF_ORDER = 65535, MAX_SEQ_LEN = 32768, MAX_PART_NUM = 65535, HEADER_LEN = 5, PREFIX_LEN = 8, CODE_LETTER = 'r';
   const GF_EXP = new Uint16Array(2 * GF_ORDER), GF_LOG = new Uint16Array(65536);
   {
     let x = 1;
@@ -311,10 +311,13 @@
   const gfMul = (a, b) => (a && b ? GF_EXP[GF_LOG[a] + GF_LOG[b]] : 0);
   function gfInv(a) { if (!a) throw new Error('GF(65536): 0 has no inverse'); return GF_EXP[GF_ORDER - GF_LOG[a]]; }
   const cauchy = (x, y) => gfInv(x ^ y);
-  const symbolLength = fragLen => fragLen + (fragLen % 2);
-  function partPoint(partNum, seqLen) {
-    const k = partNum - 1;
-    return k < seqLen ? k : seqLen + ((k - seqLen) % (65536 - seqLen));
+  const partPoint = (partNum, seqLen) => partNum - 1;     // parts 1..65535; data parts 1..seqLen hold fragments 0..seqLen-1
+  // The framed message: messageLen and the message's CRC-32, 4 bytes each, then the message.
+  const frameMessage = message => concat(u32be(message.length), u32be(crc32(message)), message);
+  const streamId = checksum => checksum >>> 24;
+  function fragmentLength(framedLen, maxFragLen) {     // fewest fragments of at most maxFragLen (made even), shared evenly, made even
+    const hi = Math.max(2, maxFragLen - (maxFragLen % 2)), count = Math.ceil(framedLen / hi), f = Math.ceil(framedLen / count);
+    return f + (f % 2);
   }
   function toSymbols(data) {
     const n = Math.ceil(data.length / 2), out = new Uint16Array(n);
@@ -373,34 +376,40 @@
       return 'ur:' + this.type + '/' + seqNum + '-' + this.seqLen + '/' + bytewordsEncode(this.partCbor(seqNum));
     }
   }
-  class UR3Encoder extends BaseEncoder {
+  class UR3Encoder {
     constructor(type, message, maxFragLen, minFragLen = 10) {
-      super(type, message, maxFragLen, minFragLen);
+      if (!TYPE_RE.test(type)) throw new Error('bad UR type');
+      this.type = type; this.message = message; this.checksum = crc32(message);
+      if (message.length <= maxFragLen) { this.seqLen = 1; this.fragLen = message.length; this.fragments = [message]; return; }
+      const framed = frameMessage(message);
+      this.fragLen = fragmentLength(framed.length, maxFragLen);
+      this.fragments = partition(framed, this.fragLen);
+      this.seqLen = this.fragments.length;
       if (this.seqLen > MAX_SEQ_LEN) throw new Error('UR3 streams are limited to 32,768 fragments');
-      this.symLen = symbolLength(this.fragLen);
+      this.streamId = streamId(this.checksum);
       this.logs = this.fragments.map(f => {             // log of each symbol, -1 for zero
-        const s = toSymbols(f), l = new Int32Array(s.length);
-        for (let k = 0; k < s.length; k++) l[k] = s[k] ? GF_LOG[s[k]] : -1;
+        const sym = toSymbols(f), l = new Int32Array(sym.length);
+        for (let k = 0; k < sym.length; k++) l[k] = sym[k] ? GF_LOG[sym[k]] : -1;
         return l;
       });
     }
+    single() { return 'ur:' + this.type + '/' + bytewordsEncode(this.message); }
     partData(partNum) {
-      if (partNum <= this.seqLen) {
-        const d = new Uint8Array(this.symLen);
-        d.set(this.fragments[partNum - 1]);
-        return d;
-      }
-      const x = partPoint(partNum, this.seqLen), acc = new Uint16Array(this.symLen / 2);
+      if (partNum <= this.seqLen) return this.fragments[partNum - 1];
+      const x = partPoint(partNum, this.seqLen), acc = new Uint16Array(this.fragLen / 2);
       for (let i = 0; i < this.seqLen; i++) {
         const lc = GF_LOG[gfInv(x ^ i)], lg = this.logs[i];
         for (let k = 0; k < lg.length; k++) if (lg[k] >= 0) acc[k] ^= GF_EXP[lc + lg[k]];
       }
-      return fromSymbols(acc, this.symLen);
+      return fromSymbols(acc, this.fragLen);
     }
-    partCbor(partNum) { return encodePart([partNum, this.seqLen, this.message.length, this.checksum, this.partData(partNum), CODE_ID]); }
+    partBytes(partNum) {                // partNum, seqLen, streamID, then the data; the CRC-32 follows in the text
+      if (partNum < 1 || partNum > MAX_PART_NUM) throw new Error('part number out of range');
+      return concat(new Uint8Array([partNum >> 8, partNum & 255, this.seqLen >> 8, this.seqLen & 255, this.streamId]), this.partData(partNum));
+    }
     part(partNum) {
       if (this.seqLen === 1) return this.single();
-      return 'ur:' + this.type + '/r' + partNum + '-' + this.seqLen + '/' + payloadEncode(this.partCbor(partNum));
+      return 'ur:' + this.type + '/' + CODE_LETTER + '/' + payloadEncode(this.partBytes(partNum));
     }
   }
 
@@ -413,16 +422,15 @@
     if (!TYPE_RE.test(comps[0])) throw new Error('UR: bad type');
     if (comps.length === 2) return { kind: 'single', type: comps[0], message: bytewordsDecode(comps[1]) };
     if (comps.length !== 3) throw new Error('UR: bad path length');
-    let m = /^r([0-9]+)-([0-9]+)$/.exec(comps[1]);
-    if (m) {
-      const num = parseNum(m[1]), seqLen = parseNum(m[2]);
-      if (num < 1 || num > 0xFFFFFFFF || seqLen < 2 || seqLen > MAX_SEQ_LEN) throw new Error('UR3: sequence numbers out of range');
-      const f = decodePart(payloadDecode(comps[2]));
-      if (f.length !== 6 || f[5] !== CODE_ID) throw new Error('UR3: not a part of code 1');
-      if (f[0] !== num || f[1] !== seqLen) throw new Error('UR3: sequence component disagrees with part');
-      return { kind: 'ur3', type: comps[0], num, seqLen, fields: f };
+    if (comps[1] === CODE_LETTER) {
+      const b = payloadDecode(comps[2]);
+      if (b.length < HEADER_LEN + 2) throw new Error('UR3: part too short');
+      const num = (b[0] << 8) | b[1], seqLen = (b[2] << 8) | b[3], data = b.slice(HEADER_LEN);
+      if (num < 1 || seqLen < 2 || seqLen > MAX_SEQ_LEN) throw new Error('UR3: part number or part count out of range');
+      if (data.length % 2) throw new Error('UR3: odd data length');
+      return { kind: 'ur3', type: comps[0], num, seqLen, sid: b[4], data };
     }
-    m = /^([0-9]+)-([0-9]+)$/.exec(comps[1]);
+    const m = /^([0-9]+)-([0-9]+)$/.exec(comps[1]);
     if (!m) throw new Error('UR: bad sequence component');
     const num = parseNum(m[1]), seqLen = parseNum(m[2]);
     if (num < 1 || seqLen < 1 || num > 0xFFFFFFFF) throw new Error('UR: bad sequence numbers');
@@ -451,6 +459,7 @@
       this.queue = [];
       this.result = null; this.error = null;
       this.formats = new Set();
+      this.mode = null;            // null, 'v2', or 'ur3': the first part accepted decides
     }
     isComplete() { return this.result !== null || this.error !== null; }
     // Returns {ok, kind, num, seqLen, reason}; never throws.
@@ -464,25 +473,34 @@
         this.type = p.type; this.result = p.message; this.formats.add('single');
         return { ok: true, kind: 'single', num: 1, seqLen: 1 };
       }
-      const [, , messageLen, checksum, data] = p.fields;
-      const fragLen = Math.ceil(messageLen / p.seqLen);
-      const expected = p.kind === 'ur3' ? symbolLength(fragLen) : fragLen;
-      if (messageLen < 1 || data.length !== expected) return { ok: false, reason: 'bad data length' };
-      const params = [p.seqLen, messageLen, checksum, fragLen];
-      if (this.params === null) { this.params = params; this.type = p.type; }
+      const mode = p.kind === 'ur3' ? 'ur3' : 'v2';
+      if (this.mode !== null && mode !== this.mode) return { ok: false, reason: 'other stream kind' };
+      let params, data;
+      if (mode === 'ur3') {
+        data = p.data;
+        params = [p.seqLen, null, p.sid, data.length];      // messageLen and checksum come with the message
+      } else {
+        const [, , messageLen, checksum] = p.fields;
+        data = p.fields[4];
+        const fragLen = Math.ceil(messageLen / p.seqLen);
+        if (messageLen < 1 || data.length !== fragLen) return { ok: false, reason: 'bad data length' };
+        params = [p.seqLen, messageLen, checksum, fragLen];
+      }
+      if (this.params === null) { this.params = params; this.type = p.type; this.mode = mode; }
       else if (params.some((v, i) => v !== this.params[i])) return { ok: false, reason: 'other message' };
       const info = { ok: true, kind: p.kind, num: p.num, seqLen: p.seqLen };
-      this.formats.add(p.kind === 'ur3' ? 'UR3' : 'UR2');
-      if (p.kind === 'ur3') {
+      this.formats.add(mode === 'ur3' ? 'UR3' : 'UR2');
+      if (mode === 'ur3') {
         const x = partPoint(p.num, p.seqLen);
-        if (x < p.seqLen) {
-          if (fragLen % 2 && data[data.length - 1] !== 0) return { ok: false, reason: 'nonzero pad byte' };
-          this.queue.push({ idx: [x], data: data.slice(0, fragLen) });
-        } else {
+        if (x < p.seqLen) this.queue.push({ idx: [x], data });
+        else {
           if (this.repairs.has(x)) return { ok: false, reason: 'duplicate' };
-          this.repairs.set(x, toSymbols(data));
+          const row = toSymbols(data);       // remove the known fragments now, not at the end
+          for (const [i, sv] of this.simple) { if (!sv.sym) sv.sym = toSymbols(sv.data); mulAdd(row, cauchy(x, i), sv.sym); }
+          this.repairs.set(x, row);
         }
       } else {
+        const checksum = p.fields[3];
         this.queue.push({ idx: chooseFragments(p.num, p.seqLen, checksum).sort((a, b) => a - b), data });
       }
       this.run();
@@ -515,7 +533,12 @@
     }
     addSimple(i, data) {
       if (this.simple.has(i)) return;
-      this.simple.set(i, { data, sym: null });
+      const entry = { data, sym: null };
+      this.simple.set(i, entry);
+      if (this.repairs.size) {                  // remove the new fragment from every repair row held
+        entry.sym = toSymbols(data);
+        for (const [x, row] of this.repairs) mulAdd(row, cauchy(x, i), entry.sym);
+      }
       this.mixed = this.reduceBy([i], data);
       if (this.simple.size === this.params[0]) this.finish();
     }
@@ -535,14 +558,7 @@
       for (let i = 0; i < seqLen; i++) if (!this.simple.has(i)) missing.push(i);
       if (!missing.length || this.repairs.size < missing.length) return false;
       const xs = [...this.repairs.keys()].sort((a, b) => a - b).slice(0, missing.length);
-      const rhs = xs.map(x => {
-        const acc = this.repairs.get(x).slice();
-        for (const [i, s] of this.simple) {
-          if (!s.sym) s.sym = toSymbols(s.data);
-          mulAdd(acc, cauchy(x, i), s.sym);
-        }
-        return acc;
-      });
+      const rhs = xs.map(x => this.repairs.get(x));        // known fragments already removed
       const inv = cauchyInverse(xs, missing), width = rhs[0].length;
       missing.forEach((i, u) => {
         const out = new Uint16Array(width);
@@ -553,11 +569,25 @@
       return true;
     }
     finish() {
+      if (this.mode === 'ur3') return this.finishUR3();
       const [seqLen, messageLen, checksum, fragLen] = this.params;
       const all = new Uint8Array(seqLen * fragLen);
       for (let i = 0; i < seqLen; i++) all.set(this.simple.get(i).data, i * fragLen);
       const message = all.slice(0, messageLen);
       if (crc32(message) !== checksum) this.error = 'checksum mismatch'; else this.result = message;
+    }
+    finishUR3() {
+      const [seqLen, , sid, fragLen] = this.params;
+      const framed = new Uint8Array(seqLen * fragLen);
+      for (let i = 0; i < seqLen; i++) framed.set(this.simple.get(i).data, i * fragLen);
+      const be = o => ((framed[o] << 24) | (framed[o + 1] << 16) | (framed[o + 2] << 8) | framed[o + 3]) >>> 0;
+      const messageLen = be(0), checksum = be(4), end = PREFIX_LEN + messageLen;
+      if (!((seqLen - 1) * fragLen < end && end <= seqLen * fragLen) || framed.subarray(end).some(b => b)) this.error = 'message length does not fit the parts';
+      else if (streamId(checksum) !== sid) this.error = 'stream ID does not match the message checksum';
+      else {
+        const message = framed.slice(PREFIX_LEN, end);
+        if (crc32(message) !== checksum) this.error = 'checksum mismatch'; else this.result = message;
+      }
     }
   }
 
@@ -639,8 +669,8 @@
     concat, u32be, toHex, fromHex, equalBytes, crc32, sha256, utf8,
     bytewordsEncode, bytewordsDecode, base32Encode, base32Decode, payloadEncode, payloadDecode,
     encodePart, decodePart, cborBytes, Xoshiro256, makeMessage, chooseFragments,
-    findNominalFragmentLength, partition, GF_EXP, GF_LOG, gfMul, gfInv, cauchy, symbolLength, partPoint,
-    toSymbols, fromSymbols, cauchyInverse, UR2Encoder, UR3Encoder, parse, Decoder, MAX_SEQ_LEN, CODE_ID,
+    findNominalFragmentLength, partition, GF_EXP, GF_LOG, gfMul, gfInv, cauchy, partPoint, frameMessage, streamId, fragmentLength,
+    toSymbols, fromSymbols, cauchyInverse, UR2Encoder, UR3Encoder, parse, Decoder, MAX_SEQ_LEN, MAX_PART_NUM, CODE_LETTER,
     BBQrEncoder, BBQrDecoder, BBQR_MAX_PARTS,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.URCodec = api;

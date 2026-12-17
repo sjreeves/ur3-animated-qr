@@ -2,43 +2,43 @@
  "ur3": [
   {
    "fragment_bytes": 30,
-   "payload_chars": 80,
+   "payload_chars": 63,
    "parts": 4000,
-   "routed_to_2020_decoder": 0,
-   "share": 0.0,
-   "formula": 0.0003800507258551565
+   "routed_to_2020_decoder": 6,
+   "share": 0.0015,
+   "formula": 0.0020259337223595244
   },
   {
    "fragment_bytes": 68,
-   "payload_chars": 141,
+   "payload_chars": 124,
    "parts": 4000,
    "routed_to_2020_decoder": 0,
    "share": 0.0,
-   "formula": 9.374988866568236e-07
+   "formula": 4.99751869932338e-06
   },
   {
    "fragment_bytes": 150,
-   "payload_chars": 271,
+   "payload_chars": 255,
    "parts": 4000,
    "routed_to_2020_decoder": 0,
    "share": 0.0,
-   "formula": 2.5954538193333265e-12
+   "formula": 1.253848291911366e-11
   },
   {
-   "fragment_bytes": 299,
-   "payload_chars": 512,
+   "fragment_bytes": 300,
+   "payload_chars": 495,
    "parts": 4000,
    "routed_to_2020_decoder": 0,
    "share": 0.0,
-   "formula": 1.2911777230542295e-22
+   "formula": 6.882871976652636e-22
   },
   {
-   "fragment_bytes": 589,
-   "payload_chars": 976,
+   "fragment_bytes": 590,
+   "payload_chars": 959,
    "parts": 4000,
    "routed_to_2020_decoder": 0,
    "share": 0.0,
-   "formula": 1.8796072397988347e-42
+   "formula": 1.001960904911109e-41
   }
  ],
  "version2_routed_of_4000": 0

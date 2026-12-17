@@ -2,30 +2,30 @@
  "qr": "10-L",
  "message": "20 KB",
  "fragments": {
-  "v2": 122,
-  "ur3": 97,
+  "v2": 120,
+  "ur3": 87,
   "bbqr": 84
  },
  "fragment_bytes": {
-  "v2": 164,
-  "ur3": 208,
+  "v2": 167,
+  "ur3": 230,
   "bbqr": 240
  },
  "trials": 300,
  "rows": [
   {
    "read_rate": 0.9,
-   "loop": 312.6,
+   "loop": 300.5,
    "bbqr": 199.1,
-   "lt": 153.1,
-   "repair": 107.8
+   "lt": 150.2,
+   "repair": 97.1
   },
   {
    "read_rate": 0.7,
-   "loop": 564.0,
+   "loop": 548.5,
    "bbqr": 358.0,
-   "lt": 233.0,
-   "repair": 138.4
+   "lt": 229.1,
+   "repair": 124.6
   }
  ]
 }
