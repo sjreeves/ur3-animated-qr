@@ -126,9 +126,50 @@ The table below times a transfer against the reader's decoding speed. The reader
 | 1,000 | 2.0x | 5.74 (7.13) | 2.23 (2.35) | 1.11 (1.13) |
 | 1,000 | 3.0x | 6.46 (8.32) | 2.53 (2.69) | 1.11 (1.13) |
 
-With a loop or an LT stream there is a best display speed, about the reader's own. Running three times faster costs the reader up to 1.8 times as long, and the sender does not know which speed is right for the reader in front of it. With a UR3 stream, every distinct frame the reader catches is useful, so running faster costs nothing. Its time falls to its floor once the display matches the reader and stays there. Only running slower than the reader wastes its time. A UR3 stream can therefore be shown at the speed of the fastest reader expected, and a slow reader finishes as fast as its own decoder allows.
+With a loop or an LT stream there is a best display speed, about the reader's own, and running faster costs the reader time. With a UR3 stream every distinct frame the reader catches is useful, so in this model running faster costs nothing. That holds only while every capture is clean, which a real camera does not guarantee.
 
-The practical ceiling then becomes the camera. If the screen changes while a camera is capturing a frame, the capture holds parts of two QR codes and fails. Once a displayed frame lasts less than about two camera frames (67 ms for a 30-frame-per-second camera), more and more captures fail that way. The simulation leaves this effect out. The sender's own drawing speed can also limit a small device: SeedSigner's period, for example, is 167 ms plus however long it takes to draw the frame.
+### Camera Limits
+
+A camera does not take its picture in an instant. It collects light for its exposure time, and most cameras then read the sensor out row by row. If the display changes frames during that *blur window*, the capture holds parts of two codes, overlapped or torn across, and reads nothing. A reader also looks at the screen only so often: once per camera frame at best, and less often when reading an image takes longer than a camera frame, because frames that arrive meanwhile are skipped. Call the blur window τ and the time between looks S. A displayed frame of period T then offers only T − τ milliseconds in which a capture is clean, so as T falls toward τ, captures fail more and more often, for every format.
+
+`capture_sim.py` adds both effects to the simulation. Phone-to-laptop runs of the demo (jsQR, 1280 × 720) fit it closely. With a 30 fps camera in good light the blur window was about 3 ms and the reader looked about every 59 ms, every second camera frame, since jsQR took about 32 ms per image. With a 15 fps camera the blur window was about 15.5 ms and the reader looked every 67 ms, once per camera frame. The simulation replays those runs:
+
+| Camera | Display period | Parts | Measured | Simulated |
+|---|---:|---:|---:|---:|
+| 30 fps (blur 3 ms, looks every 59 ms) | 75 ms | 42 | 3.38 s | 3.33 s |
+| 30 fps (blur 3 ms, looks every 59 ms) | 40 ms | 42 | 2.93 s | 2.90 s |
+| 30 fps (blur 3 ms, looks every 59 ms) | 31 ms | 42 | 2.97 s | 2.97 s |
+| 30 fps (blur 3 ms, looks every 59 ms) | 51 ms | 84 | 5.66 s | 5.77 s |
+| 15 fps (blur 15.5 ms, looks every 67 ms) | 50 ms | 84 | 8.74 s | 8.96 s |
+| 15 fps (blur 15.5 ms, looks every 67 ms) | 100 ms | 42 | 4.68 s | 4.41 s |
+| 15 fps (blur 15.5 ms, looks every 67 ms) | 49 ms | 42 | 4.30 s | 4.45 s |
+| 15 fps (blur 15.5 ms, looks every 67 ms) | 30 ms | 42 | 6.62 s | 6.29 s |
+| 15 fps (blur 15.5 ms, looks every 67 ms) | 20 ms | 42 | 14.08 s | 13.58 s |
+
+For a 20 KB PSBT in version 10 codes, the best display period for each format and the time it gives, from the reader's arrival:
+
+| Format | 30 fps camera, good light | 15 fps camera | 30 fps camera, decoding in the background |
+|---|---:|---:|---:|
+| UR3 | 6.0 s at 60 ms | 8.2 s at 75 ms | 3.6 s at 30 ms |
+| Version 2 LT stream | 10.1 s at 60 ms | 13.3 s at 85 ms | 5.9 s at 35 ms |
+| BBQr | 12.5 s at 67 ms | 16.8 s at 85 ms | 7.7 s at 40 ms |
+| Loop of version 2 parts | 19.4 s at 67 ms | 25.7 s at 85 ms | 11.7 s at 40 ms |
+
+Three things follow.
+
+* **Every format has a best display speed, about τ + S, and UR3's time there is the lowest:** 1.6 to 1.7 times faster than a version 2 LT stream, 1.6 to 2.3 times faster than BBQr, and 2.6 to 3.5 times faster than a loop of version 2 parts, over the cameras simulated. Faster than that, every format slows down, because captures straddle frame changes. UR3 slows least, because every frame it does catch counts, but it does slow.
+* **A sender cannot know τ or S.** They depend on the camera, the light, and the reader's software. The table below takes the display period for each format that keeps the worst case closest to the best, over blur windows from 0 to 30 ms and looks every 33 to 100 ms, and shows what fixed periods cost. A UR3 sender is safest at about 60 ms; loops are safest at 100 to 120 ms. UR3 at its safe period finishes before every other format at its own, on every camera simulated. Showing UR3 slowly wastes it most: at 200 ms its worst case is over five times its best.
+
+| Format | Safe period | Worst case against that camera's best | At 67 ms | At 100 ms | At 200 ms |
+|---|---:|---:|---:|---:|---:|
+| UR3 | 60 ms | 1.7× | 1.8× | 2.7× | 5.4× |
+| Version 2 LT stream | 75 ms | 1.8× | 2.0× | 2.3× | 4.4× |
+| BBQr | 120 ms | 1.4× | 2.3× | 1.4× | 2.3× |
+| Loop of version 2 parts | 100 ms | 1.4× | 2.7× | 1.4× | 2.3× |
+
+* **Decoding in the background is worth about 1.7 times for every format.** A reader that saves each camera frame and decodes it on another thread looks once per camera frame, about every 33 ms, instead of every 59. The last column of the first table simulates it. It does nothing for the blur window; only more light, a brighter screen, or a faster camera mode narrows that.
+
+The sender's own drawing speed can also limit a small device: SeedSigner's period, for example, is 167 ms plus however long it takes to draw the frame.
 
 ### Capacity
 

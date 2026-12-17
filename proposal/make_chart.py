@@ -1,47 +1,52 @@
-"""make_chart.py: the announcement chart, transfer time against display speed (chart_speed_data.json).
-Writes charts/ur3-display-speed-chart.png (1600 x 900, for X, Nostr, and the README). Run: python3 make_chart.py
-The per-fragment version of this simulation (100 fragments for every scheme) is chart_data.py."""
+"""make_chart.py: the announcement chart, transfer time against display period, from capture_sim.json.
+Two panels, the two cameras measured in Stan's phone-to-laptop runs. Writes charts/ur3-display-speed-chart.png
+(1600 x 900). Run: python3 make_chart.py"""
 import json
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-READ_S = 0.2                                     # the reader decodes one frame every 200 ms
-D = json.load(open("chart_speed_data.json"))
-rows = D["rows"]
-x = [r["speed"] for r in rows]
+D = json.load(open("capture_sim.json"))
+P = D["meta"]["periods_ms"]
 series = [("loop", "UR2 parts, looped", "#c8642f"), ("bbqr", "BBQr (loop)", "#93398e"),
           ("lt", "UR2 fountain", "#4b57e0"), ("repair", "UR3 repair frames", "#00968c")]
 INK, DIM, GRID = "#1b1f2a", "#5b6170", "#e6e8ee"
+YMAX = 60
+panels = [("good", "30 fps camera, good light", "blur window 3 ms, reader looks every 59 ms"),
+          ("dim", "15 fps camera", "blur window 15.5 ms, reader looks every 67 ms")]
 
-plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 15})
-fig, ax = plt.subplots(figsize=(16, 9), dpi=100)
-fig.subplots_adjust(left=0.08, right=0.76, top=0.80, bottom=0.13)
-ax.axvspan(1.0, 4.2, color="#f3f5f9", zorder=0)
-ax.text(2.6, 6, "display faster than the reader", ha="center", color=DIM, fontsize=14)
-for key, label, color in series:
-    y = [r[key][0] * READ_S for r in rows]
-    ax.plot(x, y, color=color, lw=3, marker="o", ms=9, mec="white", mew=2, zorder=3)
-    ax.annotate("%s  %d s" % (label, round(y[-1])), (x[-1], y[-1]), xytext=(14, 0), textcoords="offset points",
-                va="center", color=INK, fontsize=16, fontweight="bold", annotation_clip=False)
-ax.set_xlim(0.2, 4.2)
-ax.set_ylim(0, 130)
-ax.set_xticks([0.25, 0.5, 1, 1.5, 2, 2.5, 3, 4])
-ax.set_xticklabels(["¼×", "½×", "1×", "1½×", "2×", "2½×", "3×", "4×"])
-ax.set_xlabel("Display speed, as a multiple of the reader's speed", color=INK, labelpad=10)
-ax.set_ylabel("Seconds to receive", color=INK, labelpad=10)
-ax.grid(axis="y", color=GRID, lw=1)
-for s in ("top", "right"):
-    ax.spines[s].set_visible(False)
-for s in ("left", "bottom"):
-    ax.spines[s].set_color("#b8bcc8")
-ax.tick_params(colors=DIM)
-fb = D["fragment_bytes"]
-fig.text(0.08, 0.93, "UR3 stays fast at any display speed; loops, BBQr, and UR2 slow down", fontsize=26, fontweight="bold", color=INK)
-fig.text(0.08, 0.875, "Time to receive a 20 KB PSBT in version 10 QR codes (UR3 %d bytes per frame, BBQr %d, UR2 %d), from when the reader starts. "
-         "\nThe reader decodes a frame every 200 ms and reads 90%% of its attempts." % (fb["ur3"], fb["bbqr"], fb["v2"]),
-         fontsize=15, color=DIM, va="top")
-fig.text(0.08, 0.03, "Mean of %d simulated scans per point (chart_speed_data.py). Draft UR3 proposal, not adopted by Blockchain Commons."
-         % D["trials"], fontsize=12, color=DIM)
+plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 14})
+fig, axes = plt.subplots(1, 2, figsize=(16, 9), dpi=100, sharey=True)
+fig.subplots_adjust(left=0.07, right=0.985, top=0.72, bottom=0.15, wspace=0.08)
+for ax, (cam, title, sub) in zip(axes, panels):
+    C = D["curves"][cam]
+    for key, label, color in series:
+        ys = [C[key][str(t)] for t in P]
+        ax.plot(P, [min(y, YMAX * 1.5) if y is not None else YMAX * 1.5 for y in ys], color=color, lw=2.5, zorder=3, label=label)
+        i = min(range(len(P)), key=lambda j: ys[j] if ys[j] is not None else 1e9)
+        ax.plot(P[i], ys[i], "o", ms=10, color=color, mec="white", mew=2, zorder=4)
+        if key == "repair":
+            ax.annotate("best %d ms: %.0f s" % (P[i], ys[i]), (P[i], ys[i]), xytext=(0, -26), textcoords="offset points",
+                        ha="center", color=INK, fontsize=13, fontweight="bold")
+    ax.set_xlim(20, 200)
+    ax.set_ylim(0, YMAX)
+    ax.set_xticks([20, 40, 60, 80, 100, 120, 140, 160, 180, 200])
+    ax.set_xlabel("Display period, ms per frame (faster to the left)", color=INK, labelpad=8)
+    ax.set_title(title + "\n", loc="left", fontsize=16, fontweight="bold", color=INK)
+    ax.text(0, 1.015, sub, transform=ax.transAxes, color=DIM, fontsize=13)
+    ax.grid(axis="y", color=GRID, lw=1)
+    for s in ("top", "right"):
+        ax.spines[s].set_visible(False)
+    for s in ("left", "bottom"):
+        ax.spines[s].set_color("#b8bcc8")
+    ax.tick_params(colors=DIM)
+axes[0].set_ylabel("Seconds to receive", color=INK, labelpad=8)
+f = D["meta"]["fragments"]
+fig.text(0.07, 0.94, "Every format has a best display speed; UR3's is fastest and lowest", fontsize=26, fontweight="bold", color=INK)
+fig.text(0.07, 0.885, "Seconds to receive a 20 KB PSBT in version 10 QR codes (UR3 %d parts, BBQr %d, UR2 %d).\nA capture fails when the display "
+         "changes during the camera's blur window, and the reader can only look so often." % (f["repair"], f["bbqr"], f["loop"]), fontsize=14, color=DIM, va="top")
+axes[1].legend(loc="upper right", frameon=False, fontsize=13)
+fig.text(0.07, 0.015, "Simulation (capture_sim.py), %d scans per point, fitted to phone-to-laptop runs of the demo; dots mark each format's best.\n"
+         "Lines leave the top above %d s. Draft UR3 proposal, not adopted by Blockchain Commons." % (D["meta"]["trials"], YMAX), fontsize=11.5, color=DIM)
 fig.savefig("charts/ur3-display-speed-chart.png", facecolor="white")
 print("wrote ur3-display-speed-chart.png")

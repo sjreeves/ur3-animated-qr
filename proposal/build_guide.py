@@ -1,6 +1,7 @@
 """Fills guide-template.md with code extracts from ur3.py and ur_repair.py and values
 from the JSON results, writing bcr-2026-xxx-ur3-multipart.md.
-Run after make_vectors.py, make_vectors_ur3.py, reception_sim.py, frame_rate_sim.py, and capacity.py."""
+Run after make_vectors.py, make_vectors_ur3.py, reception_sim.py, frame_rate_sim.py, capacity.py,
+capture_sim.py, and capture_analysis.py."""
 import inspect
 import json
 import re
@@ -14,6 +15,7 @@ V2 = json.load(open("test-vectors.json"))       # GF vectors, unchanged from dra
 V = json.load(open("test-vectors-ur3.json"))
 R = json.load(open("reception.json"))
 F = json.load(open("frame_rate.json"))
+CS, CA = json.load(open("capture_sim.json")), json.load(open("capture_analysis.json"))
 C = json.load(open("capacity.json"))
 
 
@@ -39,6 +41,26 @@ def reception_table():
         f = lambda k: "%.2f (%.2f)" % tuple(x[k])
         rows.append("| %s | %s | %s | %s | %s |" % (x["model"], format(x["N"], ","), f("loop"), f("lt"), f("repair")))
     return "\n".join(rows)
+
+
+def capture_tables():
+    names = [("repair", "UR3"), ("lt", "Version 2 LT stream"), ("bbqr", "BBQr"), ("loop", "Loop of version 2 parts")]
+    cams = [("good", "30 fps camera, good light"), ("dim", "15 fps camera"), ("queue", "30 fps camera, decoding in the background")]
+    rows = ["| Format | " + " | ".join(c for _, c in cams) + " |", "|---|" + "---:|" * len(cams)]
+    for k, n in names:
+        rows.append("| %s | " % n + " | ".join("%.1f s at %d ms" % (CA["best"][c][k]["seconds"], CA["best"][c][k]["period_ms"]) for c, _ in cams) + " |")
+    best = "\n".join(rows)
+    rows = ["| Format | Safe period | Worst case against that camera's best | At 67 ms | At 100 ms | At 200 ms |", "|---|---:|---:|---:|---:|---:|"]
+    f = lambda v: "never finishes" if v is None else "%.1f×" % v
+    for k, n in names:
+        a = CA["safe"][k]
+        rows.append("| %s | %d ms | %.1f× | %s | %s | %s |" % (n, a["period_ms"], a["worst_ratio"], f(a["worst_ratio_at"]["67"]), f(a["worst_ratio_at"]["100"]), f(a["worst_ratio_at"]["200"])))
+    safe = "\n".join(rows)
+    rows = ["| Camera | Display period | Parts | Measured | Simulated |", "|---|---:|---:|---:|---:|"]
+    for r in CS["check"]:
+        rows.append("| %s (blur %g ms, looks every %g ms) | %d ms | %d | %.2f s | %.2f s |" % (r["camera"], r["tau"], r["S"], r["period_ms"], r["parts"], r["measured_s"], r["simulated_s"]))
+    check = "\n".join(rows)
+    return best, safe, check
 
 
 def frame_rate_table():
@@ -168,6 +190,8 @@ t = open("guide-template.md").read()
 t = re.sub(r"\{\{src:([\w.]+)\}\}", lambda m: extract(m.group(1)), t)
 t = t.replace("{{table:reception}}", reception_table())
 t = t.replace("{{table:frame_rate}}", frame_rate_table())
+_b, _s, _c = capture_tables()
+t = t.replace("{{table:capture_best}}", _b).replace("{{table:capture_safe}}", _s).replace("{{table:capture_check}}", _c)
 t = t.replace("{{table:capacity}}", capacity_table())
 t = t.replace("{{text:combined}}", combined_text())
 t = re.sub(r"\{\{vectors:(\w+)\}\}", lambda m: vectors(m.group(1)), t)

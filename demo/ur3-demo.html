@@ -23,7 +23,7 @@ a{color:var(--acc)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
 .dim{color:var(--dim)}
 .note{font-size:14px;color:var(--dim)}
-[hidden]{display:none!important}
+[hidden]{display:none!important}#r-fail{display:block;max-width:100%;margin-top:8px;border-radius:6px;background:#0e173a}#r-fail-box{margin-top:10px}#r-fail-box summary{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -162,6 +162,10 @@ td.dim{white-space:normal}
       <p id="r-err" class="err" role="alert"></p>
       <dl class="facts" id="r-facts"></dl>
       <div id="r-result"></div>
+      <details id="r-fail-box"><summary>Last image that read no QR code</summary>
+        <canvas id="r-fail" width="480" height="270" aria-label="Last camera image that read no QR code"></canvas>
+        <p id="r-fail-note" class="note">None yet.</p>
+      </details>
     </div>
   </div>
   <div class="panel" style="margin-top:24px">
@@ -13538,7 +13542,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   });
 
   // ------------------------------------------------------------------ receiver
-  const R = { stream: null, reader: null, dec: null, busy: false, done: false, runs: store.get('runs', []), cam: '', timer: 0 };
+  const R = { stream: null, reader: null, dec: null, busy: false, done: false, runs: store.get('runs', []), cam: '', timer: 0, exposureMs: null, hasRvfc: false };
   const recvIds = ['r-res', 'r-fps', 'r-reader', 'r-scanw'];
   const rsaved = store.get('recv', {});
   for (const id of recvIds) if (rsaved[id] !== undefined) $(id).value = rsaved[id];
@@ -13549,7 +13553,11 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     Object.assign(R, {
       dec: new U.Decoder(), done: false, firstAt: null, doneAt: null, lastText: '', reads: 0, repeats: 0, rejects: 0, lastReason: '',
       distinct: new Set(), offset: 0, minU: null, maxU: null, attempts: 0, decodeMs: 0, camFrames: 0, skipped: 0, camT0: performance.now(), sawMixed: false,
+      qrScans: 0, newScans: 0, base: null, failAt: 0,   // base: counters at the first part read, so rates cover the transfer only
     });
+    const fc = $('r-fail');
+    fc.getContext('2d').clearRect(0, 0, fc.width, fc.height);
+    $('r-fail-note').textContent = 'None yet.';
     $('r-result').innerHTML = '';
     $('r-prog').style.width = '0';
     drawMap();
@@ -13558,12 +13566,16 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   function recvFacts() {
     const now = R.doneAt || performance.now();
     const p = R.dec.params;
-    const secs = (now - R.camT0) / 1000;
+    const b = R.base, secs = b ? (now - R.firstAt) / 1000 : 0;
+    const scans = b ? R.attempts - b.attempts : 0, qr = b ? R.qrScans - b.qrScans : 0, fresh = b ? R.newScans - b.newScans : 0;
+    const camFps = b && R.hasRvfc && secs > 0 ? (R.camFrames - b.camFrames) / secs : null;
     facts($('r-facts'), [
       ['Format', fmtName()], ['Fragments (seqLen)', p ? num(p[0]) : '–'],
       ['Progress', p ? num(100 * R.dec.progress()) + '%' : '–'], ['Time', R.firstAt !== null ? num((now - R.firstAt) / 1000, 1) + ' s' : '–'],
       ['Distinct parts', num(R.distinct.size)], ['Frames shown', R.minU !== null ? num(R.maxU - R.minU + 1) : '–'],
-      ['Scans per second', secs > 0 ? num(R.attempts / secs, 1) : '–'], ['Read time', R.attempts ? num(R.decodeMs / R.attempts, 1) + ' ms' : '–'],
+      ['Camera frames per second', camFps !== null ? num(camFps, 1) : '–'],
+      ['Scans per second', secs > 0 ? num(scans / secs, 1) : '–'], ['Read time', R.attempts ? num(R.decodeMs / R.attempts, 1) + ' ms' : '–'],
+      ['Scans that read a QR code', scans ? num(100 * qr / scans) + '%' : '–'], ['Scans that gave a new part', scans ? num(100 * fresh / scans) + '%' : '–'],
       ['Rejected', R.rejects ? num(R.rejects) + ' (' + R.lastReason + ')' : '0'],
     ]);
   }
@@ -13604,8 +13616,13 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     }
     const res = R.dec.receivePart(t);
     if (!res.ok) { R.rejects++; R.lastReason = res.reason; return; }
-    if (R.firstAt === null) R.firstAt = now;
+    if (R.firstAt === null) {
+      R.firstAt = now;            // the scan that read this part counts as the first of the transfer
+      R.base = { attempts: R.attempts - 1, qrScans: R.qrScans - 1, newScans: R.newScans, camFrames: R.camFrames };
+    }
+    const before = R.distinct.size;
     R.distinct.add(res.kind + ':' + res.num);
+    if (R.distinct.size > before && !R.scanGaveNew) { R.scanGaveNew = true; R.newScans++; }   // counted before a finish can record the run
     if (res.kind === 'mixed') R.sawMixed = true;
     if (res.kind !== 'single') {
       let u = res.num + R.offset;
@@ -13616,8 +13633,8 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     $('r-prog').style.width = 100 * R.dec.progress() + '%';
     drawMap();
     if (R.dec.isComplete() && !R.done) {
-      R.done = true;
-      if (R.dec.inflating) R.dec.inflating.then(() => finishScan(now)); else finishScan(now);
+      R.done = true;              // finish time is taken after the last part has been processed
+      if (R.dec.inflating) R.dec.inflating.then(() => finishScan(performance.now())); else finishScan(performance.now());
     }
   }
   function finishScan(now) {
@@ -13629,9 +13646,15 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       when: new Date().toLocaleTimeString(), format: fmtName(), seqLen: p[0], fragment: p[3], bytes: ok ? d.result.length : 0,
       ok, sha: ok ? U.toHex(U.sha256(d.result)).slice(0, 16) : '', seconds: +((now - R.firstAt) / 1000).toFixed(2),
       framesShown: span, perFrameNeeded: +(span / p[0]).toFixed(3),
-      periodMs: span > 1 ? Math.round((now - R.firstAt) / (span - 1)) : '', parts: R.distinct.size, scans: R.attempts,
+      periodMs: span > 1 ? Math.round((now - R.firstAt) / (span - 1)) : '', parts: R.distinct.size,
       readMs: R.attempts ? +(R.decodeMs / R.attempts).toFixed(1) : 0, reader: R.reader ? R.reader.name : '', camera: R.camLabel || '',
     };
+    const b = R.base || { attempts: 0, qrScans: 0, newScans: 0, camFrames: R.camFrames }, secs = (now - R.firstAt) / 1000;
+    Object.assign(run, {
+      scans: R.attempts - b.attempts, qrScans: R.qrScans - b.qrScans, newScans: R.newScans - b.newScans,
+      camFps: R.hasRvfc && secs > 0 ? +((R.camFrames - b.camFrames) / secs).toFixed(1) : '',
+      exposureMs: R.exposureMs !== null ? R.exposureMs : '',
+    });
     R.runs.unshift(run);
     R.runs = R.runs.slice(0, 50);
     store.set('runs', R.runs);
@@ -13645,32 +13668,43 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       (run.periodMs !== '' ? '; the sender showed a frame about every ' + num(run.periodMs) + ' ms' : '') + '.</div>';
     renderRuns();
   }
-  const RUN_COLS = [['when', 'Time'], ['format', 'Format'], ['seqLen', 'seqLen'], ['fragment', 'Fragment'], ['seconds', 'Seconds'], ['framesShown', 'Frames shown'], ['perFrameNeeded', 'Per fragment'], ['periodMs', 'Sender ms per frame'], ['parts', 'Parts read'], ['scans', 'Scans'], ['readMs', 'Read ms'], ['reader', 'Reader'], ['camera', 'Camera'], ['ok', 'OK']];
+  const RUN_COLS = [['when', 'Time'], ['format', 'Format'], ['seqLen', 'seqLen'], ['fragment', 'Fragment'], ['seconds', 'Seconds'], ['framesShown', 'Frames shown'], ['perFrameNeeded', 'Per fragment'], ['periodMs', 'Sender ms per frame'], ['parts', 'Parts read'], ['scans', 'Scans'], ['qrScans', 'Scans with a QR'], ['newScans', 'Scans with a new part'], ['readMs', 'Read ms'], ['camFps', 'Camera fps measured'], ['exposureMs', 'Exposure ms'], ['reader', 'Reader'], ['camera', 'Camera'], ['ok', 'OK']];
   function renderRuns() {
     $('r-runs').innerHTML = '<thead><tr>' + RUN_COLS.map(c => '<th>' + c[1] + '</th>').join('') + '</tr></thead><tbody>' +
-      (R.runs.length ? R.runs.map(r => '<tr>' + RUN_COLS.map(c => '<td>' + esc(typeof r[c[0]] === 'boolean' ? (r[c[0]] ? 'yes' : 'no') : r[c[0]]) + '</td>').join('') + '</tr>').join('')
+      (R.runs.length ? R.runs.map(r => '<tr>' + RUN_COLS.map(c => '<td>' + esc(typeof r[c[0]] === 'boolean' ? (r[c[0]] ? 'yes' : 'no') : r[c[0]] === undefined ? '' : r[c[0]]) + '</td>').join('') + '</tr>').join('')
         : '<tr><td colspan="' + RUN_COLS.length + '" class="dim">No scans yet. Start the camera and point it at a sender.</td></tr>') + '</tbody>';
   }
   async function scanOnce() {
     const v = $('r-video');
     if (!v.videoWidth) return;
     const t0 = performance.now();
-    let texts = [];
-    if (R.reader.det) {
-      try { texts = (await R.reader.det.detect(v)).map(c => c.rawValue); } catch (e) { texts = []; }
-    } else {
-      const sw = parseInt($('r-scanw').value, 10) || v.videoWidth;
-      const scale = Math.min(1, sw / v.videoWidth), w = Math.round(v.videoWidth * scale), h = Math.round(v.videoHeight * scale);
-      if (scanCanvas.width !== w || scanCanvas.height !== h) { scanCanvas.width = w; scanCanvas.height = h; }
-      scanCtx.drawImage(v, 0, 0, w, h);
-      texts = jsqrRead(scanCtx, w, h);
+    let texts = [], w = v.videoWidth, h = v.videoHeight;
+    if (!R.reader.det) {          // jsQR reads a scaled copy
+      const sw = parseInt($('r-scanw').value, 10) || v.videoWidth, scale = Math.min(1, sw / v.videoWidth);
+      w = Math.round(v.videoWidth * scale); h = Math.round(v.videoHeight * scale);
     }
+    if (scanCanvas.width !== w || scanCanvas.height !== h) { scanCanvas.width = w; scanCanvas.height = h; }
+    scanCtx.drawImage(v, 0, 0, w, h);   // one capture: the reader and the failure snapshot see the same image
+    if (R.reader.det) {
+      try { texts = (await R.reader.det.detect(scanCanvas)).map(c => c.rawValue); } catch (e) { texts = []; }
+    } else texts = jsqrRead(scanCtx, w, h);
     R.decodeMs += performance.now() - t0;
     R.attempts++;
+    if (texts.length) R.qrScans++;
+    R.scanGaveNew = false;
     for (const t of texts) if (!R.done) handleText(t);
+    if (!texts.length && R.firstAt !== null && !R.done && t0 - R.failAt > 250) keepFailure(t0);
+  }
+  function keepFailure(t) {          // the last capture that read no QR code, during a transfer (at most 4 a second)
+    R.failAt = t;
+    const fc = $('r-fail'), scale = Math.min(1, 480 / scanCanvas.width);
+    fc.width = Math.round(scanCanvas.width * scale); fc.height = Math.round(scanCanvas.height * scale);
+    fc.getContext('2d').drawImage(scanCanvas, 0, 0, fc.width, fc.height);
+    $('r-fail-note').textContent = 'Captured ' + num((t - R.firstAt) / 1000, 2) + ' s into the transfer. Two overlapping codes or a tear line means the camera caught a frame change.';
   }
   function frameLoop() {
     const v = $('r-video'), stream = R.stream;
+    R.hasRvfc = !!v.requestVideoFrameCallback;   // then each call is one camera frame; otherwise a screen refresh
     const step = () => {
       if (R.stream !== stream) return;
       R.camFrames++;
@@ -13697,6 +13731,9 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     $('r-msg').hidden = true;
     const s = R.stream.getVideoTracks()[0].getSettings();
     R.camLabel = (s.width || '?') + '×' + (s.height || '?') + ' at ' + (s.frameRate ? num(s.frameRate) : '?') + ' fps';
+    // The Image Capture spec gives exposureTime in units of 100 microseconds; most laptop browsers do not report it.
+    R.exposureMs = typeof s.exposureTime === 'number' ? +(s.exposureTime / 10).toFixed(1) : null;
+    if (R.exposureMs !== null) R.camLabel += ', exposure ' + num(R.exposureMs, 1) + ' ms' + (s.exposureMode ? ' (' + s.exposureMode + ')' : '');
     R.reader = await pickReader(vals['r-reader']);
     $('r-go').textContent = 'Stop camera';
     listCameras();
@@ -13731,7 +13768,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   $('r-cam').addEventListener('change', () => { if (R.stream) startCamera(); });
   for (const id of ['r-res', 'r-fps', 'r-reader']) $(id).addEventListener('change', () => { if (R.stream) startCamera(); });
   $('r-copy').addEventListener('click', async () => {
-    const csv = [RUN_COLS.map(c => c[1]).join(',')].concat(R.runs.map(r => RUN_COLS.map(c => '"' + String(r[c[0]]).replace(/"/g, '""') + '"').join(','))).join('\n');
+    const csv = [RUN_COLS.map(c => c[1]).join(',')].concat(R.runs.map(r => RUN_COLS.map(c => '"' + String(r[c[0]] === undefined ? '' : r[c[0]]).replace(/"/g, '""') + '"').join(','))).join('\n');
     try { await navigator.clipboard.writeText(csv); $('r-copy').textContent = 'Copied'; } catch (e) { $('r-copy').textContent = 'Copy refused'; }
     setTimeout(() => { $('r-copy').textContent = 'Copy as CSV'; }, 1500);
   });

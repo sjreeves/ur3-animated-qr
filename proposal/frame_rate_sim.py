@@ -10,8 +10,8 @@ raises a camera to an animation that has already started. The display shows `spe
 frames per decode period. Time is counted from the reader's arrival, in units of
 N x T: 1.00 means the reader finished in exactly one decode attempt per fragment.
 
-Not modeled: torn captures when the screen changes during a camera exposure, which
-cap useful speed at roughly half the camera's frame rate. Standard library only.
+Not modeled: torn captures when the screen changes during a camera exposure.
+capture_sim.py models them, fitted to phone-to-laptop runs. Standard library only.
 """
 import json, random, statistics, sys
 import ur_repair as u

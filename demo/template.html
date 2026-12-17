@@ -23,7 +23,7 @@ a{color:var(--acc)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
 .dim{color:var(--dim)}
 .note{font-size:14px;color:var(--dim)}
-[hidden]{display:none!important}
+[hidden]{display:none!important}#r-fail{display:block;max-width:100%;margin-top:8px;border-radius:6px;background:#0e173a}#r-fail-box{margin-top:10px}#r-fail-box summary{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -162,6 +162,10 @@ td.dim{white-space:normal}
       <p id="r-err" class="err" role="alert"></p>
       <dl class="facts" id="r-facts"></dl>
       <div id="r-result"></div>
+      <details id="r-fail-box"><summary>Last image that read no QR code</summary>
+        <canvas id="r-fail" width="480" height="270" aria-label="Last camera image that read no QR code"></canvas>
+        <p id="r-fail-note" class="note">None yet.</p>
+      </details>
     </div>
   </div>
   <div class="panel" style="margin-top:24px">
