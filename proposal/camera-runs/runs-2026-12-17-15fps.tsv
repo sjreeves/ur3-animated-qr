@@ -1,0 +1,21 @@
+Time	Format	seqLen	Fragment	Seconds	Frames shown	Per fragment	Sender ms per frame	Parts read	Scans	Scans with a QR	Scans with a new part	Read ms	Camera fps measured	Exposure ms	Reader	Camera	OK
+4:41:06 PM	BBQr loop	42	120	38.43	958	22.81	40	42	578	104	42	32.8	15		jsQR	1280×720 at 15 fps	yes
+4:40:06 PM	BBQr loop	42	120	22.59	754	17.952	30	42	337	140	42	31.5	14.9		jsQR	1280×720 at 15 fps	yes
+4:39:28 PM	BBQr loop	42	120	8.74	175	4.167	50	42	132	84	42	31.5	15		jsQR	1280×720 at 15 fps	yes
+4:38:11 PM	BBQr loop	42	120	5.59	57	1.357	100	42	84	79	42	35.9	14.9		jsQR	1280×720 at 15 fps	yes
+4:37:44 PM	BBQr loop	42	120	8.19	42	1	200	42	124	102	42	32.4	15		jsQR	1280×720 at 15 fps	yes
+4:37:17 PM	Loop	42	120	12.92	66	1.571	199	42	194	155	42	37.3	14.9		jsQR	1280×720 at 15 fps	yes
+4:36:44 PM	Loop	42	120	12.42	125	2.976	100	42	186	110	42	36.9	14.9		jsQR	1280×720 at 15 fps	yes
+4:36:13 PM	Loop	42	120	13.66	274	6.524	50	42	204	136	42	35.5	14.9		jsQR	1280×720 at 15 fps	yes
+4:35:38 PM	Loop	42	120	24.25	781	18.595	31	42	362	148	42	34.9	14.9		jsQR	1280×720 at 15 fps	yes
+4:33:01 PM	UR2 fountain	42	120	15.48	774	18.429	20	69	233	69	69	32.8	15		jsQR	1280×720 at 15 fps	yes
+4:32:30 PM	UR2 fountain	42	120	9.46	317	7.548	30	69	143	69	69	34.6	15		jsQR	1280×720 at 15 fps	yes
+4:31:59 PM	UR2 fountain	42	120	6.04	122	2.905	50	67	91	67	67	35.8	14.9		jsQR	1280×720 at 15 fps	yes
+4:31:36 PM	UR2 fountain	42	120	8.35	84	2	101	81	126	102	81	34.5	15		jsQR	1280×720 at 15 fps	yes
+4:31:10 PM	UR2 fountain	42	120	10.98	56	1.333	200	55	157	125	55	39.1	14.2		jsQR	1280×720 at 15 fps	yes
+4:30:47 PM	UR2 fountain	42	120	24.12	122	2.905	199	94	361	196	94	31.8	14.9		jsQR	1280×720 at 15 fps	yes
+4:29:53 PM	UR3 repair	42	120	18.71	936	22.286	20	42	274	42	42	35.3	14.6		jsQR	1280×720 at 15 fps	yes
+4:29:12 PM	UR3 repair	42	120	5.46	183	4.357	30	42	81	42	42	37	14.7		jsQR	1280×720 at 15 fps	yes
+4:28:46 PM	UR3 repair	42	120	4.24	86	2.048	50	42	64	43	42	33.4	14.8		jsQR	1280×720 at 15 fps	yes
+4:28:24 PM	UR3 repair	42	120	4.31	43	1.024	103	42	61	57	42	38	13.9		jsQR	1280×720 at 15 fps	yes
+4:27:55 PM	UR3 repair	42	120	8.14	42	1	198	42	123	98	42	33	15		jsQR	1280×720 at 15 fps	yes

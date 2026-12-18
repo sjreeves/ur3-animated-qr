@@ -2,7 +2,7 @@
 
 Status: draft proposal, not adopted by Blockchain Commons.
 
-Post-quantum signatures will turn signed PSBTs into hundreds or thousands of QR frames, and today's animated QR formats make every missed frame expensive. UR3 sends Reed–Solomon repair frames after the data frames: any N distinct frames rebuild an N-frame message, so missed frames cost nothing extra. Each format has a best display speed, set by the reading camera; at that speed UR3 receives a 20 KB PSBT 1.6 to 3.5 times as fast as UR2, BBQr, or a loop, in a simulation fitted to phone-to-laptop runs.
+Post-quantum signatures will turn signed PSBTs into hundreds or thousands of QR frames, and today's animated QR formats make every missed frame expensive. UR3 sends Reed–Solomon repair frames after the data frames: any N distinct frames rebuild an N-frame message, so missed frames cost nothing extra. Each format has a best display speed, set by the reading camera. At each format's best, phone-to-laptop runs of the demo with equal-size parts gave UR3 1.3 to 2.9 times the speed of UR2, BBQr, or a loop; for a 20 KB PSBT, where UR3 also needs fewer parts, a simulation fitted to those runs gives 1.7 to 2.9 times.
 
 ![Seconds to receive a 20 KB PSBT against display period, for two cameras: every format has a best display speed, and UR3's is fastest and lowest](proposal/charts/ur3-display-speed-chart.png)
 

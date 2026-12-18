@@ -130,44 +130,105 @@ With a loop or an LT stream there is a best display speed, about the reader's ow
 
 ### Camera Limits
 
-A camera does not take its picture in an instant. It collects light for its exposure time, and most cameras then read the sensor out row by row. If the display changes frames during that *blur window*, the capture holds parts of two codes, overlapped or torn across, and reads nothing. A reader also looks at the screen only so often: once per camera frame at best, and less often when reading an image takes longer than a camera frame, because frames that arrive meanwhile are skipped. Call the blur window τ and the time between looks S. A displayed frame of period T then offers only T − τ milliseconds in which a capture is clean, so as T falls toward τ, captures fail more and more often, for every format.
+A camera does not take its picture in an instant. It collects light for its exposure time, and most cameras then read the sensor out row by row. The sending screen also redraws from top to bottom, and only on its refreshes, 60 times a second on most phones. If the frame on screen changes during this *blur window*, the capture holds parts of two codes, overlapped or torn across, and reads nothing. A reader also looks at the screen only so often: once per camera frame at best, and less often when reading an image takes longer than a camera frame. Call the blur window τ and the time between looks S. A displayed frame of period T then offers only T − τ milliseconds in which a capture is clean, so as T falls toward τ, captures fail more and more often, for every format. Below two screen refreshes (33 ms at 60 Hz), some frames last a single refresh and the failures climb steeply. Finally, a handheld reader is sometimes blind for a while: aimed away, moving, refocusing, or readjusting its exposure. These *blackouts* are set by time, not by the display, so a blackout of 2 seconds loses 10 frames at 200 ms and 40 at 50 ms.
 
-`capture_sim.py` adds both effects to the simulation. Phone-to-laptop runs of the demo (jsQR, 1280 × 720) fit it closely. With a 30 fps camera in good light the blur window was about 3 ms and the reader looked about every 59 ms, every second camera frame, since jsQR took about 32 ms per image. With a 15 fps camera the blur window was about 15.5 ms and the reader looked every 67 ms, once per camera frame. The simulation replays those runs:
+`capture_sim.py` adds these effects to the simulation. It was fitted to four sessions of phone-to-laptop runs of the demo (jsQR, 1280 × 720, a 60 Hz phone screen). All four fit one blur window, about 15 ms, close to one screen refresh, whatever the light and camera rate, which suggests the screen's redraw matters more than the camera's exposure. The reader looked at every camera frame (jsQR took about 30 ms per image): about every 39 ms with a 30 fps camera, which delivered about 25.5 frames a second, and every 67 ms with a 15 fps camera. Comparing the scans that read a code with what tearing allows shows the rest. In runs without a blind stretch, 97% of clean captures read. In 243 seconds of scanning at 50 ms and slower, the reader was blind 9 times for a second or more, 2.8 seconds on average and up to 9.5, about once every 27 seconds; the longest, in a UR2 fountain run at 199 ms, read a code in 54% of its scans against 80% in the matching run, and lost 28 frames. The simulation draws blackouts at that rate and length for every format alike. It replays the UR3 runs of all four sessions and every run of December 17 (`camera-runs/` holds those):
 
-| Camera | Display period | Parts | Measured | Simulated |
-|---|---:|---:|---:|---:|
-| 30 fps (blur 3 ms, looks every 59 ms) | 75 ms | 42 | 3.38 s | 3.33 s |
-| 30 fps (blur 3 ms, looks every 59 ms) | 40 ms | 42 | 2.93 s | 2.90 s |
-| 30 fps (blur 3 ms, looks every 59 ms) | 31 ms | 42 | 2.97 s | 2.97 s |
-| 30 fps (blur 3 ms, looks every 59 ms) | 51 ms | 84 | 5.66 s | 5.77 s |
-| 15 fps (blur 15.5 ms, looks every 67 ms) | 50 ms | 84 | 8.74 s | 8.96 s |
-| 15 fps (blur 15.5 ms, looks every 67 ms) | 100 ms | 42 | 4.68 s | 4.41 s |
-| 15 fps (blur 15.5 ms, looks every 67 ms) | 49 ms | 42 | 4.30 s | 4.45 s |
-| 15 fps (blur 15.5 ms, looks every 67 ms) | 30 ms | 42 | 6.62 s | 6.29 s |
-| 15 fps (blur 15.5 ms, looks every 67 ms) | 20 ms | 42 | 14.08 s | 13.58 s |
+| Session | Format | Display period | Parts | Measured | Simulated |
+|---|---|---:|---:|---:|---:|
+| Dec 16, 30 fps (blur 15 ms, looks every 39.2 ms) | UR3 | 75 ms | 42 | 3.38 s | 3.38 s |
+| Dec 16, 30 fps (blur 15 ms, looks every 39.2 ms) | UR3 | 40 ms | 42 | 2.93 s | 3.01 s |
+| Dec 16, 30 fps (blur 15 ms, looks every 39.2 ms) | UR3 | 31 ms | 42 | 2.97 s | 3.36 s |
+| Dec 16, 30 fps (blur 15 ms, looks every 39.2 ms) | UR3 | 51 ms | 84 | 5.66 s | 5.30 s |
+| Dec 16, 15 fps (blur 15 ms, looks every 67 ms) | UR3 | 50 ms | 84 | 8.74 s | 9.26 s |
+| Dec 16, 15 fps (blur 15 ms, looks every 67 ms) | UR3 | 100 ms | 42 | 4.68 s | 4.49 s |
+| Dec 16, 15 fps (blur 15 ms, looks every 67 ms) | UR3 | 49 ms | 42 | 4.30 s | 4.59 s |
+| Dec 16, 15 fps (blur 15 ms, looks every 67 ms) | UR3 | 30 ms | 42 | 6.62 s | 6.04 s |
+| Dec 16, 15 fps (blur 15 ms, looks every 67 ms) | UR3 | 20 ms | 42 | 14.08 s | 12.15 s |
+| Dec 17, 30 fps (blur 15 ms, looks every 39.2 ms) | BBQr | 200 ms | 42 | 8.20 s | 10.31 s |
+| Dec 17, 30 fps (blur 15 ms, looks every 39.2 ms) | BBQr | 99 ms | 42 | 4.06 s | 4.59 s |
+| Dec 17, 30 fps (blur 15 ms, looks every 39.2 ms) | BBQr | 50 ms | 42 | 11.33 s | 5.08 s |
+| Dec 17, 30 fps (blur 15 ms, looks every 39.2 ms) | BBQr | 30 ms | 42 | 9.53 s | 8.89 s |
+| Dec 17, 30 fps (blur 15 ms, looks every 39.2 ms) | BBQr | 35 ms | 42 | 21.70 s | 7.18 s |
+| Dec 17, 30 fps (blur 15 ms, looks every 39.2 ms) | Loop of version 2 parts | 33 ms | 42 | 25.14 s | 7.93 s |
+| Dec 17, 30 fps (blur 15 ms, looks every 39.2 ms) | Loop of version 2 parts | 33 ms | 42 | 12.61 s | 7.93 s |
+| Dec 17, 30 fps (blur 15 ms, looks every 39.2 ms) | Loop of version 2 parts | 50 ms | 42 | 6.83 s | 5.08 s |
+| Dec 17, 30 fps (blur 15 ms, looks every 39.2 ms) | Loop of version 2 parts | 50 ms | 42 | 9.30 s | 5.08 s |
+| Dec 17, 30 fps (blur 15 ms, looks every 39.2 ms) | Loop of version 2 parts | 99 ms | 42 | 5.74 s | 4.59 s |
+| Dec 17, 30 fps (blur 15 ms, looks every 39.2 ms) | Loop of version 2 parts | 200 ms | 42 | 8.20 s | 10.31 s |
+| Dec 17, 30 fps (blur 15 ms, looks every 39.2 ms) | Version 2 LT stream | 17 ms | 42 | 107.98 s | 27.23 s |
+| Dec 17, 30 fps (blur 15 ms, looks every 39.2 ms) | Version 2 LT stream | 20 ms | 42 | 19.89 s | 12.82 s |
+| Dec 17, 30 fps (blur 15 ms, looks every 39.2 ms) | Version 2 LT stream | 30 ms | 42 | 5.92 s | 6.30 s |
+| Dec 17, 30 fps (blur 15 ms, looks every 39.2 ms) | Version 2 LT stream | 50 ms | 42 | 4.57 s | 4.13 s |
+| Dec 17, 30 fps (blur 15 ms, looks every 39.2 ms) | Version 2 LT stream | 50 ms | 42 | 4.16 s | 4.13 s |
+| Dec 17, 30 fps (blur 15 ms, looks every 39.2 ms) | Version 2 LT stream | 100 ms | 42 | 7.18 s | 6.38 s |
+| Dec 17, 30 fps (blur 15 ms, looks every 39.2 ms) | Version 2 LT stream | 100 ms | 42 | 7.27 s | 6.38 s |
+| Dec 17, 30 fps (blur 15 ms, looks every 39.2 ms) | Version 2 LT stream | 200 ms | 42 | 13.20 s | 11.72 s |
+| Dec 17, 30 fps (blur 15 ms, looks every 39.2 ms) | Version 2 LT stream | 200 ms | 42 | 10.82 s | 11.72 s |
+| Dec 17, 30 fps (blur 15 ms, looks every 39.2 ms) | UR3 | 17 ms | 42 | 75.51 s | 15.05 s |
+| Dec 17, 30 fps (blur 15 ms, looks every 39.2 ms) | UR3 | 20 ms | 42 | 8.25 s | 7.14 s |
+| Dec 17, 30 fps (blur 15 ms, looks every 39.2 ms) | UR3 | 30 ms | 42 | 2.93 s | 3.66 s |
+| Dec 17, 30 fps (blur 15 ms, looks every 39.2 ms) | UR3 | 50 ms | 42 | 2.51 s | 2.59 s |
+| Dec 17, 30 fps (blur 15 ms, looks every 39.2 ms) | UR3 | 100 ms | 42 | 4.11 s | 4.42 s |
+| Dec 17, 30 fps (blur 15 ms, looks every 39.2 ms) | UR3 | 199 ms | 42 | 8.17 s | 9.13 s |
+| Dec 17, 15 fps (blur 15 ms, looks every 67 ms) | BBQr | 40 ms | 42 | 38.43 s | 17.62 s |
+| Dec 17, 15 fps (blur 15 ms, looks every 67 ms) | BBQr | 30 ms | 42 | 22.59 s | 21.90 s |
+| Dec 17, 15 fps (blur 15 ms, looks every 67 ms) | BBQr | 50 ms | 42 | 8.74 s | 8.36 s |
+| Dec 17, 15 fps (blur 15 ms, looks every 67 ms) | BBQr | 100 ms | 42 | 5.59 s | 6.49 s |
+| Dec 17, 15 fps (blur 15 ms, looks every 67 ms) | BBQr | 200 ms | 42 | 8.19 s | 10.60 s |
+| Dec 17, 15 fps (blur 15 ms, looks every 67 ms) | Loop of version 2 parts | 199 ms | 42 | 12.92 s | 10.34 s |
+| Dec 17, 15 fps (blur 15 ms, looks every 67 ms) | Loop of version 2 parts | 100 ms | 42 | 12.42 s | 6.49 s |
+| Dec 17, 15 fps (blur 15 ms, looks every 67 ms) | Loop of version 2 parts | 50 ms | 42 | 13.66 s | 8.36 s |
+| Dec 17, 15 fps (blur 15 ms, looks every 67 ms) | Loop of version 2 parts | 31 ms | 42 | 24.25 s | 15.86 s |
+| Dec 17, 15 fps (blur 15 ms, looks every 67 ms) | Version 2 LT stream | 20 ms | 42 | 15.48 s | 21.64 s |
+| Dec 17, 15 fps (blur 15 ms, looks every 67 ms) | Version 2 LT stream | 30 ms | 42 | 9.46 s | 10.71 s |
+| Dec 17, 15 fps (blur 15 ms, looks every 67 ms) | Version 2 LT stream | 50 ms | 42 | 6.04 s | 7.46 s |
+| Dec 17, 15 fps (blur 15 ms, looks every 67 ms) | Version 2 LT stream | 101 ms | 42 | 8.35 s | 6.67 s |
+| Dec 17, 15 fps (blur 15 ms, looks every 67 ms) | Version 2 LT stream | 200 ms | 42 | 10.98 s | 11.48 s |
+| Dec 17, 15 fps (blur 15 ms, looks every 67 ms) | Version 2 LT stream | 199 ms | 42 | 24.12 s | 11.47 s |
+| Dec 17, 15 fps (blur 15 ms, looks every 67 ms) | UR3 | 20 ms | 42 | 18.71 s | 12.02 s |
+| Dec 17, 15 fps (blur 15 ms, looks every 67 ms) | UR3 | 30 ms | 42 | 5.46 s | 6.43 s |
+| Dec 17, 15 fps (blur 15 ms, looks every 67 ms) | UR3 | 50 ms | 42 | 4.24 s | 4.41 s |
+| Dec 17, 15 fps (blur 15 ms, looks every 67 ms) | UR3 | 103 ms | 42 | 4.31 s | 4.81 s |
+| Dec 17, 15 fps (blur 15 ms, looks every 67 ms) | UR3 | 198 ms | 42 | 8.14 s | 8.55 s |
 
-For a 20 KB PSBT in version 10 codes, the best display period for each format and the time it gives, from the reader's arrival:
+UR3 runs replay within about 8% on average from 30 ms up, and fountain runs within about 14%. Loop runs fit worst and were mostly slower than simulated, BBQr by 11% and the UR2 loop by 31% on average, so the simulation is, if anything, generous to loops. Repeats at the same setting differed by up to a factor of two: a loop can fall into step with the camera, so that it keeps catching the same parts and missing the same others, and a blackout costs a loop a wait for every part it missed to come around again. Below 30 ms the fit is poor: the simulation underestimates six of the seven runs there, the 17 ms runs by a factor of three to five.
 
-| Format | 30 fps camera, good light | 15 fps camera | 30 fps camera, decoding in the background |
-|---|---:|---:|---:|
-| UR3 | 6.0 s at 60 ms | 8.2 s at 75 ms | 3.6 s at 30 ms |
-| Version 2 LT stream | 10.1 s at 60 ms | 13.3 s at 85 ms | 5.9 s at 35 ms |
-| BBQr | 12.5 s at 67 ms | 16.8 s at 85 ms | 7.7 s at 40 ms |
-| Loop of version 2 parts | 19.4 s at 67 ms | 25.7 s at 85 ms | 11.7 s at 40 ms |
+The best measured time for each format, 42 parts of 120 bytes each, so the same number of parts for every format:
 
-Three things follow.
+| Format | 30 fps camera | 15 fps camera |
+|---|---:|---:|
+| UR3 | 2.51 s at 50 ms | 4.24 s at 50 ms |
+| Version 2 LT stream | 4.16 s at 50 ms | 6.04 s at 50 ms |
+| BBQr | 4.06 s at 99 ms | 5.59 s at 100 ms |
+| Loop of version 2 parts | 5.74 s at 99 ms | 12.42 s at 100 ms |
 
-* **Every format has a best display speed, about τ + S, and UR3's time there is the lowest:** 1.6 to 1.7 times faster than a version 2 LT stream, 1.6 to 2.3 times faster than BBQr, and 2.6 to 3.5 times faster than a loop of version 2 parts, over the cameras simulated. Faster than that, every format slows down, because captures straddle frame changes. UR3 slows least, because every frame it does catch counts, but it does slow.
-* **A sender cannot know τ or S.** They depend on the camera, the light, and the reader's software. The table below takes the display period for each format that keeps the worst case closest to the best, over blur windows from 0 to 30 ms and looks every 33 to 100 ms, and shows what fixed periods cost. A UR3 sender is safest at about 60 ms; loops are safest at 100 to 120 ms. UR3 at its safe period finishes before every other format at its own, on every camera simulated. Showing UR3 slowly wastes it most: at 200 ms its worst case is over five times its best.
+![Measured seconds to receive 42 parts against display period, one dot per run, with the fitted simulation as lines; UR3's best time beat every other format's best on both cameras](charts/ur3-measured-runs-chart.png)
+
+With equal parts, UR3 was 1.4 to 1.7 times as fast as a version 2 LT stream, 1.3 to 1.6 times as fast as BBQr, and 2.3 to 2.9 times as fast as a loop of version 2 parts. For a 20 KB PSBT in version 10 codes, where UR3 also needs fewer parts, the simulation gives the best display period for each format and the time it gives, from the reader's arrival:
+
+| Format | 30 fps camera (blur 15 ms, looks every 39 ms) | 15 fps camera (blur 15 ms, looks every 67 ms) |
+|---|---:|---:|
+| UR3 | 5.5 s at 50 ms | 8.4 s at 75 ms |
+| Version 2 LT stream | 12.3 s at 50 ms | 15.6 s at 85 ms |
+| BBQr | 10.0 s at 67 ms | 14.0 s at 85 ms |
+| Loop of version 2 parts | 16.0 s at 100 ms | 21.4 s at 85 ms |
+
+Four things follow.
+
+* **Every format has a best display speed, about τ + S, and UR3's time there is the lowest:** 1.9 to 2.2 times faster than a version 2 LT stream, 1.7 to 1.8 times faster than BBQr, and 2.6 to 2.9 times faster than a loop of version 2 parts, over the cameras simulated. The LT stream's figures assume the reader arrives at a random moment in the first 5 seconds of the stream, as in the measured runs, so it often misses fixed-rate parts it would otherwise have used. Faster than the best speed, every format slows down, because captures straddle frame changes. UR3 slows least, because every frame it does catch counts, but it does slow.
+* **A sender cannot know τ or S.** They depend on the camera, the light, the screen, and the reader's software. The table below takes the display period for each format that keeps the worst case closest to the best, over blur windows from 0 to 30 ms and looks every 33 to 100 ms, and shows what fixed periods cost. A UR3 sender is safest at about 67 ms; the others at 85 to 100 ms. UR3 at its safe period finishes before every other format at its own, on every camera simulated. Showing UR3 slowly wastes it most: at 200 ms its worst case is nearly six times its best.
 
 | Format | Safe period | Worst case against that camera's best | At 67 ms | At 100 ms | At 200 ms |
 |---|---:|---:|---:|---:|---:|
-| UR3 | 60 ms | 1.7× | 1.8× | 2.7× | 5.4× |
-| Version 2 LT stream | 75 ms | 1.8× | 2.0× | 2.3× | 4.4× |
-| BBQr | 120 ms | 1.4× | 2.3× | 1.4× | 2.3× |
-| Loop of version 2 parts | 100 ms | 1.4× | 2.7× | 1.4× | 2.3× |
+| UR3 | 67 ms | 1.9× | 1.9× | 3.0× | 5.9× |
+| Version 2 LT stream | 85 ms | 1.7× | 2.0× | 2.1× | 3.7× |
+| BBQr | 85 ms | 1.7× | 2.0× | 1.8× | 4.0× |
+| Loop of version 2 parts | 100 ms | 1.7× | 2.2× | 1.7× | 4.2× |
 
-* **Decoding in the background is worth about 1.7 times for every format.** A reader that saves each camera frame and decodes it on another thread looks once per camera frame, about every 33 ms, instead of every 59. The last column of the first table simulates it. It does nothing for the blur window; only more light, a brighter screen, or a faster camera mode narrows that.
+* **A blackout costs UR3 only the frames it hides; it costs a loop every part it hides, a full pass later.** UR3 replaces each frame lost with the next one it reads. A loop must wait for each lost part to come around again, so even a short blackout can cost it a whole pass: 8.4 seconds for 42 parts at 200 ms. This is why, in the simulation and in the measured runs, the loops stay above UR3 even at slow display speeds, where tearing no longer matters. With the same parts at the same display speed, UR3 can never be slower than a loop or a fountain, because those need at least as many frames and particular ones. For a 20 KB PSBT, BBQr needs 84 parts to UR3's 87, so when almost every frame reads, BBQr can finish a little sooner: it did so on one of the 28 cameras simulated, by 3% at 85 ms.
+
+* **A reader should look at every camera frame.** A reader that takes longer to read an image than the camera takes to deliver one skips frames, and every format slows with it. jsQR in a laptop browser keeps up with a 25 to 30 fps camera; slower readers can decode on another thread. Nothing on the reading side shortens the blur window except a faster camera mode, more light, or, if the screen's redraw is the main part of it, a sending screen that refreshes faster.
 
 The sender's own drawing speed can also limit a small device: SeedSigner's period, for example, is 167 ms plus however long it takes to draw the frame.
 

@@ -12,8 +12,8 @@ series = [("loop", "UR2 parts, looped", "#c8642f"), ("bbqr", "BBQr (loop)", "#93
           ("lt", "UR2 fountain", "#4b57e0"), ("repair", "UR3 repair frames", "#00968c")]
 INK, DIM, GRID = "#1b1f2a", "#5b6170", "#e6e8ee"
 YMAX = 60
-panels = [("good", "30 fps camera, good light", "blur window 3 ms, reader looks every 59 ms"),
-          ("dim", "15 fps camera", "blur window 15.5 ms, reader looks every 67 ms")]
+panels = [("30fps", "30 fps camera", "blur window 15 ms, reader looks every 39 ms"),
+          ("15fps", "15 fps camera", "blur window 15 ms, reader looks every 67 ms")]
 
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 14})
 fig, axes = plt.subplots(1, 2, figsize=(16, 9), dpi=100, sharey=True)
@@ -44,9 +44,9 @@ axes[0].set_ylabel("Seconds to receive", color=INK, labelpad=8)
 f = D["meta"]["fragments"]
 fig.text(0.07, 0.94, "Every format has a best display speed; UR3's is fastest and lowest", fontsize=26, fontweight="bold", color=INK)
 fig.text(0.07, 0.885, "Seconds to receive a 20 KB PSBT in version 10 QR codes (UR3 %d parts, BBQr %d, UR2 %d).\nA capture fails when the display "
-         "changes during the camera's blur window, and the reader can only look so often." % (f["repair"], f["bbqr"], f["loop"]), fontsize=14, color=DIM, va="top")
+         "changes during the camera's blur window, the screen changes only on its 60 Hz refreshes,\nthe reader can only look so often, and now and then it is blind for a few seconds (aim, motion, focus)." % (f["repair"], f["bbqr"], f["loop"]), fontsize=14, color=DIM, va="top")
 axes[1].legend(loc="upper right", frameon=False, fontsize=13)
-fig.text(0.07, 0.015, "Simulation (capture_sim.py), %d scans per point, fitted to phone-to-laptop runs of the demo; dots mark each format's best.\n"
-         "Lines leave the top above %d s. Draft UR3 proposal, not adopted by Blockchain Commons." % (D["meta"]["trials"], YMAX), fontsize=11.5, color=DIM)
+fig.text(0.07, 0.015, "Simulation (capture_sim.py), %d scans per point, fitted to phone-to-laptop runs of the demo (December 16 and 17, 2026); dots mark each format's best.\n"
+         "Lines leave the top above %d s. Loop lines are jagged because a loop can fall into step with the camera. Draft UR3 proposal, not adopted by Blockchain Commons." % (D["meta"]["trials"], YMAX), fontsize=11.5, color=DIM)
 fig.savefig("charts/ur3-display-speed-chart.png", facecolor="white")
 print("wrote ur3-display-speed-chart.png")
