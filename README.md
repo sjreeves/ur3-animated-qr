@@ -8,7 +8,7 @@ Post-quantum signatures will turn signed PSBTs into hundreds or thousands of QR 
 
 ![Frames to send a 20 KB PSBT: UR3 needs 35% to 46% fewer than UR2, and fewer than a UR2 loop or BBQr](proposal/charts/ur3-frames-20kb-chart.png)
 
-UR3's gain has two parts. Base32 text and a 5-byte part header fit 230 bytes of message in a version 10 QR code where UR2's Bytewords and CBOR fields fit 167, so there are fewer frames to send. And with repair frames, fewer of the frames shown go to waste. All figures are simulated; see the guide's Section 2.
+UR3's gain has two parts. Base32 text and a 5-byte part header fit 230 bytes of message in a version 10 QR code where UR2's Bytewords and CBOR fields fit 167, so there are fewer frames to send. And with repair frames, fewer of the frames shown go to waste. The frame counts are simulated; the speeds come from phone-to-laptop runs of the demo and a simulation fitted to them. Details are in the guide's Section 2.
 
 ## Try it
 
